@@ -1,0 +1,135 @@
+import 'package:flutter/material.dart';
+
+import 'package:blind_buy/core/core.dart';
+
+class SignInScreen extends StatefulWidget {
+  const SignInScreen({super.key});
+
+  @override
+  State<SignInScreen> createState() => _SignInScreenState();
+}
+
+class _SignInScreenState extends State<SignInScreen> {
+  bool _remember = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: AppColors.black,
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const AuthHero(),
+              const SizedBox(height: 16),
+              const TwoToneTitle('Welcome Back, you have been missed!', accent: 'Welcome', size: 32),
+              const SizedBox(height: 24),
+              SurfaceCard(
+                radius: 32,
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  children: [
+                    const AppTextField(
+                      hint: 'Write your Email',
+                      icon: Icons.email_rounded,
+                      keyboardType: TextInputType.emailAddress,
+                    ),
+                    const SizedBox(height: 16),
+                    const AppTextField(hint: 'Write your Password', icon: Icons.password, obscure: true),
+                    const SizedBox(height: 16),
+                    _rememberRow(context),
+                    const SizedBox(height: 24),
+                    PrimaryButton(
+                      label: 'Log In',
+                      onPressed: () => Navigator.pushNamedAndRemoveUntil(context, Routes.main, (_) => false),
+                    ),
+                    const SizedBox(height: 24),
+                    Text('— Or Log In With —', style: AppText.caption),
+                    const SizedBox(height: 16),
+                    const Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        _SocialButton(child: Icon(Icons.camera_alt_outlined, color: Colors.pinkAccent)),
+                        SizedBox(width: 8),
+                        _SocialButton(child: _GoogleG()),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 24),
+              Center(
+                child: GestureDetector(
+                  onTap: () => Navigator.pushNamed(context, Routes.signUp),
+                  child: Text.rich(
+                    TextSpan(
+                      style: AppText.sans(14),
+                      children: [
+                        const TextSpan(text: "Don't have an account? "),
+                        TextSpan(text: 'Sign up', style: AppText.sans(14, color: AppColors.primary)),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _rememberRow(BuildContext context) {
+    return Row(
+      children: [
+        SizedBox(
+          width: 20,
+          height: 20,
+          child: Checkbox(
+            value: _remember,
+            onChanged: (v) => setState(() => _remember = v ?? false),
+            side: const BorderSide(color: AppColors.textSecondary),
+            materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            visualDensity: VisualDensity.compact,
+          ),
+        ),
+        const SizedBox(width: 8),
+        Text('Remember Me ?', style: AppText.sans(12)),
+        const Spacer(),
+        GestureDetector(
+          onTap: () => Navigator.pushNamed(context, Routes.forgotPassword),
+          child: Text('Forget your Password ?', style: AppText.sans(12, decoration: TextDecoration.underline)),
+        ),
+      ],
+    );
+  }
+}
+
+class _SocialButton extends StatelessWidget {
+  const _SocialButton({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 48,
+      height: 48,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppColors.outline),
+      ),
+      child: Center(child: child),
+    );
+  }
+}
+
+class _GoogleG extends StatelessWidget {
+  const _GoogleG();
+
+  @override
+  Widget build(BuildContext context) =>
+      Text('G', style: AppText.sans(22, color: Colors.lightBlueAccent, weight: FontWeight.w700));
+}

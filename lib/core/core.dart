@@ -1,0 +1,20 @@
+/// One import for everything shared: `import 'package:blind_buy/core/core.dart';`
+export 'data/mock_data.dart';
+export 'data/models.dart';
+export 'routes.dart';
+export 'theme/app_colors.dart';
+export 'theme/app_text.dart';
+export 'theme/app_theme.dart';
+export 'utils/helpers.dart';
+export 'widgets/app_text_field.dart';
+export 'widgets/auth_widgets.dart';
+export 'widgets/buttons.dart';
+export 'widgets/checkout_widgets.dart';
+export 'widgets/glass_card.dart';
+export 'widgets/page_scaffold.dart';
+export 'widgets/perfume_icon.dart';
+export 'widgets/product_image.dart';
+export 'widgets/product_widgets.dart';
+export 'widgets/small_widgets.dart';
+export 'widgets/surface_card.dart';
+export 'widgets/titles.dart';
