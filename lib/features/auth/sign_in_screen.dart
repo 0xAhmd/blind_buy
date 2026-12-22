@@ -22,7 +22,7 @@ class _SignInScreenState extends State<SignInScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const AuthHero(),
+              const AuthHero(image: AppAssets.signInHero),
               const SizedBox(height: 16),
               const TwoToneTitle('Welcome Back, you have been missed!', accent: 'Welcome', size: 32),
               const SizedBox(height: 24),

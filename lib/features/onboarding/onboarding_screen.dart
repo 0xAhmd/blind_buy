@@ -3,17 +3,17 @@ import 'package:flutter/material.dart';
 import 'package:blind_buy/core/core.dart';
 
 class _OnboardingPage {
-  const _OnboardingPage(this.lead, this.accent, this.tint);
+  const _OnboardingPage(this.lead, this.accent, this.image);
 
   final String lead;
   final String accent;
-  final Color tint;
+  final String image;
 }
 
 const _pages = [
-  _OnboardingPage('Blind buy with', 'Confidence', Color(0xFF3B2A0B)),
-  _OnboardingPage('Build your', 'Nose Profile', Color(0xFF5C3D10)),
-  _OnboardingPage('Curated drops,', 'Rare finds', Color(0xFF4A4034)),
+  _OnboardingPage('Blind buy with', 'Confidence', AppAssets.onboarding1),
+  _OnboardingPage('Build your', 'Nose Profile', AppAssets.onboarding2),
+  _OnboardingPage('Curated drops,', 'Rare finds', AppAssets.onboarding3),
 ];
 
 const _body = "Discover fragrances through notes, accords & DNA — not just hype. "
@@ -54,7 +54,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             controller: _controller,
             itemCount: _pages.length,
             onPageChanged: (i) => setState(() => _index = i),
-            itemBuilder: (_, i) => _Backdrop(tint: _pages[i].tint),
+            itemBuilder: (_, i) => _Backdrop(image: _pages[i].image),
           ),
           Positioned(
             left: 0,
@@ -90,25 +90,13 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 }
 
 class _Backdrop extends StatelessWidget {
-  const _Backdrop({required this.tint});
+  const _Backdrop({required this.image});
 
-  final Color tint;
+  final String image;
 
   @override
   Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [tint, Colors.black],
-        ),
-      ),
-      child: const Align(
-        alignment: Alignment(0, -0.4),
-        child: PerfumeIcon(size: 200, color: Color(0x55FFFFFF)),
-      ),
-    );
+    return SizedBox.expand(child: Image.asset(image, fit: BoxFit.cover));
   }
 }
 

@@ -1,29 +1,18 @@
 import 'package:flutter/material.dart';
 
-import '../theme/app_colors.dart';
-import 'perfume_icon.dart';
 
-/// Rounded hero banner at the top of sign in / sign up (placeholder for the photo).
+/// Rounded hero banner at the top of sign in / sign up.
 class AuthHero extends StatelessWidget {
-  const AuthHero({super.key, this.height = 157, this.tint = const Color(0xFF7A3E12)});
+  const AuthHero({super.key, required this.image, this.height = 157});
 
+  final String image;
   final double height;
-  final Color tint;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      height: height,
-      width: double.infinity,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(24),
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [tint, AppColors.black],
-        ),
-      ),
-      child: const Center(child: PerfumeIcon(size: 90, color: Colors.white54)),
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(24),
+      child: Image.asset(image, height: height, width: double.infinity, fit: BoxFit.cover),
     );
   }
 }

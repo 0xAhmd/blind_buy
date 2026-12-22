@@ -15,7 +15,7 @@ class Routes {
   // Main app
   static const main = '/main';
   static const product = '/product'; // argument: Product
-  static const brand = '/brand'; // argument: Product
+  static const brand = '/brand';
   static const shop = '/shop';
   static const cart = '/cart';
   static const checkoutAddress = '/checkout/address';

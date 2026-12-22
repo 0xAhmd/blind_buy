@@ -6,13 +6,17 @@ class Product {
     required this.brand,
     required this.name,
     required this.tint,
+    this.image,
+    this.hero,
     this.price = 370,
     this.size = '50ml',
   });
 
   final String brand;
   final String name;
-  final Color tint; // placeholder image color until real images are added
+  final Color tint; // placeholder color when [image] is null
+  final String? image; // square thumbnail asset
+  final String? hero; // wide header asset for the product page
   final double price;
   final String size;
 

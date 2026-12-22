@@ -8,9 +8,18 @@ import 'features/auth/otp_screen.dart';
 import 'features/auth/password_updated_screen.dart';
 import 'features/auth/sign_in_screen.dart';
 import 'features/auth/sign_up_screen.dart';
+import 'features/cart/cart_screen.dart';
+import 'features/checkout/checkout_address_screen.dart';
+import 'features/checkout/checkout_payment_screen.dart';
+import 'features/checkout/checkout_review_screen.dart';
+import 'features/checkout/order_confirmed_screen.dart';
 import 'features/onboarding/onboarding_screen.dart';
 import 'features/onboarding/splash_screen.dart';
+import 'features/product/brand_screen.dart';
+import 'features/product/product_screen.dart';
 import 'features/shell/main_shell.dart';
+import 'features/shop/shop_screen.dart';
+import 'features/wishlist/wishlist_screen.dart';
 
 class BlindBuyApp extends StatelessWidget {
   const BlindBuyApp({super.key});
@@ -33,23 +42,27 @@ class BlindBuyApp extends StatelessWidget {
         Routes.newPassword: (_) => const NewPasswordScreen(),
         Routes.passwordUpdated: (_) => const PasswordUpdatedScreen(),
         Routes.main: (_) => const MainShell(),
+        Routes.product: (context) => ProductScreen(product: _productArg(context)),
+        Routes.brand: (_) => const BrandScreen(),
+        Routes.shop: (_) => const ShopScreen(),
+        Routes.wishlist: (_) => const WishlistScreen(),
+        Routes.cart: (_) => const CartScreen(),
+        Routes.checkoutAddress: (_) => const CheckoutAddressScreen(),
+        Routes.checkoutPayment: (_) => const CheckoutPaymentScreen(),
+        Routes.checkoutReview: (_) => const CheckoutReviewScreen(),
+        Routes.orderConfirmed: (_) => const OrderConfirmedScreen(),
 
         // TODO: replace each placeholder with its real screen.
-        Routes.product: (_) => const ComingSoonScreen('Product'),
-        Routes.brand: (_) => const ComingSoonScreen('Brand'),
-        Routes.shop: (_) => const ComingSoonScreen('The Shop'),
-        Routes.cart: (_) => const ComingSoonScreen('My Cart'),
-        Routes.checkoutAddress: (_) => const ComingSoonScreen('Checkout'),
-        Routes.checkoutPayment: (_) => const ComingSoonScreen('Payment'),
-        Routes.checkoutReview: (_) => const ComingSoonScreen('Review Order'),
-        Routes.orderConfirmed: (_) => const ComingSoonScreen('Order Confirmed'),
         Routes.orders: (_) => const ComingSoonScreen('Orders'),
         Routes.trackOrder: (_) => const ComingSoonScreen('Track Package'),
         Routes.notifications: (_) => const ComingSoonScreen('Notifications'),
-        Routes.wishlist: (_) => const ComingSoonScreen('Wishlist'),
         Routes.settings: (_) => const ComingSoonScreen('Settings'),
         Routes.learn: (_) => const ComingSoonScreen('The Nose'),
       },
     );
   }
 }
+
+/// The product passed with `Navigator.pushNamed(..., arguments: product)`.
+Product _productArg(BuildContext context) =>
+    ModalRoute.of(context)?.settings.arguments as Product? ?? oudWood;

@@ -15,7 +15,7 @@ class SignUpScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const AuthHero(height: 179, tint: Color(0xFF2C3A2A)),
+              const AuthHero(image: AppAssets.signUpHero, height: 179),
               const SizedBox(height: 16),
               const TwoToneTitle("Let's Setup Your Account", accent: "Let's", size: 32),
               const SizedBox(height: 24),

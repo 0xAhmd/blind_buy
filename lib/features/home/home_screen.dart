@@ -53,11 +53,11 @@ class HomeScreen extends StatelessWidget {
           const SizedBox(height: 24),
           const SectionTitle('Shop By Mood'),
           const SizedBox(height: 16),
-          Row(
+          const Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(child: _MoodColumn(moods: _leftMoods)),
-              const SizedBox(width: 16),
+              SizedBox(width: 16),
               Expanded(child: _MoodColumn(moods: _rightMoods)),
             ],
           ),
@@ -119,54 +119,50 @@ class _PickOfTheWeek extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      height: 155,
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(24),
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Color(0xFFC27A1E), Color(0xFF6B4311)],
-        ),
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Row(
-                  children: [
-                    const Icon(Icons.auto_awesome, size: 16),
-                    const SizedBox(width: 8),
-                    Text('Pick of the week', style: AppText.sans(14, weight: FontWeight.w500)),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                Text('PARFUMS de MARLY', style: AppText.serif(13, color: AppColors.textSecondary)),
-                Text('Althaïr', style: AppText.serif(34, weight: FontWeight.w600)),
-                const SizedBox(height: 8),
-                SizedBox(
-                  height: 32,
-                  child: FilledButton(
-                    onPressed: () => Navigator.pushNamed(context, Routes.shop),
-                    style: FilledButton.styleFrom(
-                      backgroundColor: AppColors.primary,
-                      foregroundColor: AppColors.onPrimary,
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                      textStyle: AppText.sans(13, weight: FontWeight.w600),
-                    ),
-                    child: const Text('Explore Now'),
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(24),
+      child: SizedBox(
+        height: 155,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            Image.asset(AppAssets.pickOfTheWeek, fit: BoxFit.cover),
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Row(
+                    children: [
+                      const Icon(Icons.auto_awesome, size: 16),
+                      const SizedBox(width: 8),
+                      Text('Pick of the week', style: AppText.sans(14, weight: FontWeight.w500)),
+                    ],
                   ),
-                ),
-              ],
+                  const SizedBox(height: 8),
+                  Text('PARFUMS de MARLY', style: AppText.serif(13, color: AppColors.textSecondary)),
+                  Text('Althaïr', style: AppText.serif(34, weight: FontWeight.w600)),
+                  const SizedBox(height: 8),
+                  SizedBox(
+                    height: 32,
+                    child: FilledButton(
+                      onPressed: () => Navigator.pushNamed(context, Routes.shop),
+                      style: FilledButton.styleFrom(
+                        backgroundColor: AppColors.primary,
+                        foregroundColor: AppColors.onPrimary,
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                        textStyle: AppText.sans(13, weight: FontWeight.w600),
+                      ),
+                      child: const Text('Explore Now'),
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ),
-          const PerfumeIcon(size: 110, color: Colors.white54),
-        ],
+          ],
+        ),
       ),
     );
   }

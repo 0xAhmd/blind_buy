@@ -30,7 +30,7 @@ class ProductCard extends StatelessWidget {
           children: [
             Stack(
               children: [
-                ProductImage(tint: product.tint, size: width),
+                ProductImage(product: product, size: width),
                 if (badge != null)
                   Positioned(
                     top: 6,
@@ -83,7 +83,7 @@ class ScentCard extends StatelessWidget {
       onTap: () => _openProduct(context, product),
       child: Column(
         children: [
-          ProductImage(tint: product.tint, radius: 16),
+          ProductImage(product: product, radius: 16),
           const SizedBox(height: 12),
           Text(
             product.brand,
@@ -122,7 +122,7 @@ class ProductListTile extends StatelessWidget {
             padding: const EdgeInsets.symmetric(vertical: 12),
             child: Row(
               children: [
-                ProductImage(tint: product.tint, size: 79, radius: 16),
+                ProductImage(product: product, size: 79, radius: 16),
                 const SizedBox(width: 16),
                 Expanded(
                   child: Column(

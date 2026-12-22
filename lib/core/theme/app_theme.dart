@@ -8,7 +8,7 @@ ThemeData buildAppTheme() {
   final base = ThemeData.dark(useMaterial3: true);
   return base.copyWith(
     scaffoldBackgroundColor: AppColors.background,
-    colorScheme: ColorScheme.dark(
+    colorScheme: const ColorScheme.dark(
       primary: AppColors.primary,
       onPrimary: AppColors.onPrimary,
       surface: AppColors.background,
