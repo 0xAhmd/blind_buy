@@ -3,23 +3,23 @@ import 'package:flutter/material.dart';
 import 'package:blind_buy/core/core.dart';
 
 class _Mood {
-  const _Mood(this.label, this.height, this.tint);
+  const _Mood(this.label, this.height, this.image);
 
   final String label;
   final double height;
-  final Color tint;
+  final String image;
 }
 
 const _leftMoods = [
-  _Mood('Woody', 238, Color(0xFF6B4A2B)),
-  _Mood('Aquatic', 165, Color(0xFF1F5C85)),
-  _Mood('Smoky', 193, Color(0xFF5A4636)),
+  _Mood('Woody', 238, AppAssets.moodWoody),
+  _Mood('Aquatic', 165, AppAssets.moodAquatic),
+  _Mood('Smoky', 193, AppAssets.moodSmoky),
 ];
 
 const _rightMoods = [
-  _Mood('Aromatic', 165, Color(0xFF5E6B3A)),
-  _Mood('Spicy', 193, Color(0xFF8C3B1F)),
-  _Mood('Gourmand', 238, Color(0xFF8A6A3A)),
+  _Mood('Aromatic', 165, AppAssets.moodAromatic),
+  _Mood('Spicy', 193, AppAssets.moodSpicy),
+  _Mood('Gourmand', 238, AppAssets.moodGourmand),
 ];
 
 class HomeScreen extends StatelessWidget {
@@ -190,16 +190,14 @@ class _MoodColumn extends StatelessWidget {
               child: Column(
                 children: [
                   Expanded(
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(16),
-                        gradient: LinearGradient(
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                          colors: [mood.tint, Color.lerp(mood.tint, Colors.black, 0.6)!],
-                        ),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(16),
+                      child: Image.asset(
+                        mood.image,
+                        fit: BoxFit.cover,
+                        width: double.infinity,
+                        height: double.infinity,
                       ),
-                      child: const SizedBox.expand(),
                     ),
                   ),
                   const SizedBox(height: 8),

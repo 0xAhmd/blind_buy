@@ -3,10 +3,7 @@ import 'package:flutter/material.dart';
 import '../assets.dart';
 import 'models.dart';
 
-// ---- Products -------------------------------------------------------------
 
-// Products without a photo in assets/ yet (Pacific Chill, Le Beau Narcisse,
-// God of Fire) fall back to the gradient placeholder.
 const bleuDeChanel = Product(
   brand: 'CHANEL',
   name: 'Bleu de Chanel',
@@ -17,9 +14,9 @@ const bleuDeChanel = Product(
 const hawasIce = Product(brand: 'AL-RASASI', name: 'Hawas Ice', tint: Color(0xFF1F6A8F), image: AppAssets.hawasIce);
 const oudWood = Product(brand: 'TOM FORD', name: 'Oud Wood EDP', tint: Color(0xFFB8651B), image: AppAssets.oudWood);
 const hommeIntense = Product(brand: 'DIOR', name: 'Homme Intense', tint: Color(0xFF8A5A14), image: AppAssets.onboarding2);
-const pacificChill = Product(brand: 'LOUIS VUITTON', name: 'Pacific Chill', tint: Color(0xFF2E8F8A));
-const leBeauNarcisse = Product(brand: 'JEAN PAUL GAULTIER', name: 'Le Beau Narcisse', tint: Color(0xFF2F7FA6));
-const godOfFire = Product(brand: 'STEPHANE HUMBERT LUCAS', name: 'God of Fire', tint: Color(0xFF2C6E7A));
+const pacificChill = Product(brand: 'LOUIS VUITTON', name: 'Pacific Chill', tint: Color(0xFF2E8F8A), image: AppAssets.pacificChill);
+const leBeauNarcisse = Product(brand: 'JEAN PAUL GAULTIER', name: 'Le Beau Narcisse', tint: Color(0xFF2F7FA6), image: AppAssets.jeanPaulGaultier);
+const godOfFire = Product(brand: 'STEPHANE HUMBERT LUCAS', name: 'God of Fire', tint: Color(0xFF2C6E7A), image: AppAssets.godOfFire);
 const aventus = Product(brand: 'CREED', name: 'Aventus', tint: Color(0xFF4A4F58), image: AppAssets.aventus);
 
 // Dior products for the brand page.

@@ -14,8 +14,20 @@ class AppAssets {
   // Home
   static const pickOfTheWeek = 'assets/Curosel.png';
 
+  // Home "Shop By Mood" tiles
+  static const moodWoody = 'assets/Frame 34226.png';
+  static const moodAquatic = 'assets/Frame 34226-1.png';
+  static const moodSmoky = 'assets/Frame 34226-2.png';
+  static const moodAromatic = 'assets/Frame 34226-3.png';
+  static const moodSpicy = 'assets/Frame 34226-4.png';
+  static const moodGourmand = 'assets/Frame 34226-5.png';
+
+  static const pacificChill = 'assets/pacific.png';
+  static const jeanPaulGaultier = 'assets/Jean.png';
+  static const godOfFire = 'assets/GodOfFire.png';
   // Product thumbnails
   static const hawasIce = 'assets/Frame 344.png';
+
   static const aventus = 'assets/Frame 344 (2).png';
   static const oudWood = 'assets/Frame 344 (1).png';
   static const sauvageElixir = 'assets/image 4-1.png';
