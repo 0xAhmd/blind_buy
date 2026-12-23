@@ -121,17 +121,21 @@ class _PickOfTheWeek extends StatelessWidget {
   Widget build(BuildContext context) {
     return ClipRRect(
       borderRadius: BorderRadius.circular(24),
-      child: SizedBox(
-        height: 155,
+      // Minimum height instead of a fixed one, so the text can never overflow.
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 155),
         child: Stack(
-          fit: StackFit.expand,
+          alignment: Alignment.centerLeft,
           children: [
-            Image.asset(AppAssets.pickOfTheWeek, fit: BoxFit.cover),
+            // The image fills whatever size the text gives the card.
+            Positioned.fill(
+              child: Image.asset(AppAssets.pickOfTheWeek, fit: BoxFit.cover),
+            ),
             Padding(
               padding: const EdgeInsets.all(16),
               child: Column(
+                mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Row(
                     children: [
