@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import 'core/core.dart';
-import 'core/widgets/coming_soon_screen.dart';
 import 'features/auth/forgot_password_screen.dart';
 import 'features/auth/new_password_screen.dart';
 import 'features/auth/otp_screen.dart';
@@ -13,10 +12,15 @@ import 'features/checkout/checkout_address_screen.dart';
 import 'features/checkout/checkout_payment_screen.dart';
 import 'features/checkout/checkout_review_screen.dart';
 import 'features/checkout/order_confirmed_screen.dart';
+import 'features/learn/learn_screen.dart';
+import 'features/notifications/notifications_screen.dart';
 import 'features/onboarding/onboarding_screen.dart';
 import 'features/onboarding/splash_screen.dart';
+import 'features/orders/orders_screen.dart';
+import 'features/orders/track_order_screen.dart';
 import 'features/product/brand_screen.dart';
 import 'features/product/product_screen.dart';
+import 'features/settings/settings_screen.dart';
 import 'features/shell/main_shell.dart';
 import 'features/shop/shop_screen.dart';
 import 'features/wishlist/wishlist_screen.dart';
@@ -32,7 +36,6 @@ class BlindBuyApp extends StatelessWidget {
       theme: buildAppTheme(),
       initialRoute: Routes.splash,
       routes: {
-        // Done
         Routes.splash: (_) => const SplashScreen(),
         Routes.onboarding: (_) => const OnboardingScreen(),
         Routes.signIn: (_) => const SignInScreen(),
@@ -47,17 +50,15 @@ class BlindBuyApp extends StatelessWidget {
         Routes.shop: (_) => const ShopScreen(),
         Routes.wishlist: (_) => const WishlistScreen(),
         Routes.cart: (_) => const CartScreen(),
+        Routes.orders: (_) => const OrdersScreen(),
+        Routes.trackOrder: (_) => const TrackOrderScreen(),
         Routes.checkoutAddress: (_) => const CheckoutAddressScreen(),
         Routes.checkoutPayment: (_) => const CheckoutPaymentScreen(),
         Routes.checkoutReview: (_) => const CheckoutReviewScreen(),
         Routes.orderConfirmed: (_) => const OrderConfirmedScreen(),
-
-        // TODO: replace each placeholder with its real screen.
-        Routes.orders: (_) => const ComingSoonScreen('Orders'),
-        Routes.trackOrder: (_) => const ComingSoonScreen('Track Package'),
-        Routes.notifications: (_) => const ComingSoonScreen('Notifications'),
-        Routes.settings: (_) => const ComingSoonScreen('Settings'),
-        Routes.learn: (_) => const ComingSoonScreen('The Nose'),
+        Routes.notifications: (_) => const NotificationsScreen(),
+        Routes.settings: (_) => const SettingsScreen(),
+        Routes.learn: (_) => const LearnScreen(),
       },
     );
   }

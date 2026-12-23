@@ -1,0 +1,157 @@
+import 'package:flutter/material.dart';
+
+import 'package:blind_buy/core/core.dart';
+
+class SettingsScreen extends StatefulWidget {
+  const SettingsScreen({super.key});
+
+  @override
+  State<SettingsScreen> createState() => _SettingsScreenState();
+}
+
+class _SettingsScreenState extends State<SettingsScreen> {
+  // Only the dark theme is designed, so this switch is visual for now.
+  bool _darkMode = true;
+  bool _pushNotifications = true;
+
+  void _soon(String what) => showSnack(context, '$what coming soon');
+
+  @override
+  Widget build(BuildContext context) {
+    return PageScaffold(
+      title: 'Settings',
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+        children: [
+          const _ProfileCard(),
+          const SizedBox(height: 24),
+          _Section(
+            title: 'App',
+            tiles: [
+              SettingsTile(
+                icon: Icons.dark_mode_outlined,
+                label: 'Dark mode',
+                trailing: _switch(_darkMode, (v) => setState(() => _darkMode = v)),
+              ),
+              SettingsTile(
+                icon: Icons.notifications_none_rounded,
+                label: 'Push Notifications',
+                trailing: _switch(_pushNotifications, (v) => setState(() => _pushNotifications = v)),
+              ),
+              const SettingsTile(icon: Icons.language, label: 'Language', value: 'English'),
+            ],
+          ),
+          const SizedBox(height: 16),
+          _Section(
+            title: 'Account',
+            tiles: [
+              SettingsTile(icon: Icons.password_rounded, label: 'Change Password', onTap: () => _soon('Change password')),
+              SettingsTile(
+                icon: Icons.local_shipping_outlined,
+                label: 'Order History',
+                onTap: () => Navigator.pushNamed(context, Routes.orders),
+              ),
+              SettingsTile(
+                icon: Icons.location_on_outlined,
+                label: 'Saved addresses',
+                value: '${addresses.length} saved addresses',
+                onTap: () => _soon('Saved addresses'),
+              ),
+              SettingsTile(
+                icon: Icons.credit_card,
+                label: 'Payment Methods',
+                value: '•••• 2345',
+                onTap: () => _soon('Payment methods'),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          _Section(
+            title: 'Privacy & Legal',
+            tiles: [
+              SettingsTile(icon: Icons.privacy_tip_outlined, label: 'Privacy Settings', onTap: () => _soon('Privacy settings')),
+              SettingsTile(icon: Icons.gavel_rounded, label: 'Terms of Service', onTap: () => _soon('Terms of service')),
+              SettingsTile(icon: Icons.help_outline, label: 'Help & FAQ', onTap: () => _soon('Help & FAQ')),
+            ],
+          ),
+          const SizedBox(height: 16),
+          SurfaceCard(
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            child: Column(
+              children: [
+                SettingsTile(
+                  icon: Icons.logout,
+                  label: 'Sign Out',
+                  trailing: const SizedBox.shrink(),
+                  onTap: () => Navigator.pushNamedAndRemoveUntil(context, Routes.signIn, (_) => false),
+                ),
+                const Divider(height: 24),
+                SettingsTile(
+                  icon: Icons.delete_outline_rounded,
+                  label: 'Delete Account',
+                  destructive: true,
+                  onTap: () => _soon('Delete account'),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _switch(bool value, ValueChanged<bool> onChanged) {
+    return Switch(value: value, onChanged: onChanged, activeTrackColor: AppColors.primary);
+  }
+}
+
+class _ProfileCard extends StatelessWidget {
+  const _ProfileCard();
+
+  @override
+  Widget build(BuildContext context) {
+    return SurfaceCard(
+      child: Row(
+        children: [
+          const UserAvatar(radius: 32),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('Satoru Gojo', style: AppText.serif(24, weight: FontWeight.w600)),
+                Text('@gojo · Cairo, EGY', style: AppText.serif(14, color: AppColors.textSecondary)),
+              ],
+            ),
+          ),
+          SquareIconButton(icon: Icons.edit, size: 36, onTap: () => showSnack(context, 'Edit profile coming soon')),
+        ],
+      ),
+    );
+  }
+}
+
+/// Card with a small title, then rows separated by dividers.
+class _Section extends StatelessWidget {
+  const _Section({required this.title, required this.tiles});
+
+  final String title;
+  final List<Widget> tiles;
+
+  @override
+  Widget build(BuildContext context) {
+    return SurfaceCard(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+            child: Text(title, style: AppText.sans(13, color: AppColors.textMuted, weight: FontWeight.w600)),
+          ),
+          for (final tile in tiles) ...[const Divider(height: 16), tile],
+        ],
+      ),
+    );
+  }
+}

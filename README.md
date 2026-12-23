@@ -26,9 +26,7 @@ lib/
 
 ## Status
 
-Done: splash, onboarding, sign in/up, forgot-password flow (4), main shell
-(floating nav + drawer), Home, Collections, Search, Profile.
+All screens from the Figma design are built (presentation layer, mock data).
 
-Placeholders (`ComingSoonScreen` in `app.dart`): product, brand, shop, cart,
-checkout (3 steps + confirmed), orders, track order, notifications, wishlist,
-settings, learn.
+Not done yet: real data/state (cart, auth, settings), a real map on Track Package,
+light theme, and the `material_ui` import migration.
