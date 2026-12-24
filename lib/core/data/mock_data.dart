@@ -121,6 +121,12 @@ const articles = [
 
 // ---- Checkout -------------------------------------------------------------
 
+/// (title, subtitle, price label, shipping cost)
+const deliveryOptions = [
+  ('Standard Delivery', '3–5 business days', 'Free', 0.0),
+  ('Express Delivery', 'Next business day', '+\$10', 10.0),
+];
+
 const addresses = [
   Address(
     name: 'Gojo Satoru',

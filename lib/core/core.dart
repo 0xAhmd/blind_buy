@@ -3,6 +3,7 @@ export 'assets.dart';
 export 'data/auth_controller.dart';
 export 'data/auth_repository.dart';
 export 'data/mock_data.dart';
+export 'data/shop_controller.dart';
 export 'data/models.dart';
 export 'routes.dart';
 export 'theme/app_colors.dart';

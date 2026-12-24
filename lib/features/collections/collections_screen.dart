@@ -69,23 +69,28 @@ class _TabLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // No IntrinsicWidth here: it sized the tab too narrow and the label wrapped
+    // ("Owne/d"). A Row gives each tab its natural width, and softWrap: false
+    // guarantees a label never breaks onto a second line.
     return GestureDetector(
       onTap: onTap,
-      child: IntrinsicWidth(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              label,
-              style: AppText.sans(
-                14,
-                color: selected ? AppColors.primary : AppColors.textSecondary,
-                weight: FontWeight.w500,
-              ),
-            ),
-            const SizedBox(height: 4),
-            Container(height: 2, color: selected ? AppColors.primary : Colors.transparent),
-          ],
+      behavior: HitTestBehavior.opaque,
+      child: Container(
+        padding: const EdgeInsets.only(bottom: 4),
+        decoration: BoxDecoration(
+          border: Border(
+            bottom: BorderSide(color: selected ? AppColors.primary : Colors.transparent, width: 2),
+          ),
+        ),
+        child: Text(
+          label,
+          maxLines: 1,
+          softWrap: false,
+          style: AppText.sans(
+            14,
+            color: selected ? AppColors.primary : AppColors.textSecondary,
+            weight: FontWeight.w500,
+          ),
         ),
       ),
     );

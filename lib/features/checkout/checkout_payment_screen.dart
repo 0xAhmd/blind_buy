@@ -11,7 +11,7 @@ class CheckoutPaymentScreen extends StatefulWidget {
 }
 
 class _CheckoutPaymentScreenState extends State<CheckoutPaymentScreen> {
-  int _card = 0;
+  int _card = shopController.cardIndex;
 
   @override
   Widget build(BuildContext context) {
@@ -35,7 +35,7 @@ class _CheckoutPaymentScreenState extends State<CheckoutPaymentScreen> {
               padding: const EdgeInsets.only(bottom: 12),
               child: SelectableCard(
                 selected: _card == i,
-                onTap: () => setState(() => _card = i),
+                onTap: () => setState(() => shopController.cardIndex = _card = i),
                 child: Row(
                   children: [
                     Expanded(
@@ -103,7 +103,7 @@ class _CreditCard extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              _field('CARD HOLDER', 'Gojo Satoru'),
+              _field('CARD HOLDER', (authController.user?.name ?? 'Card holder').toUpperCase()),
               _field('EXPIRES', '09/27'),
             ],
           ),

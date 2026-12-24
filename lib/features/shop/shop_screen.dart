@@ -37,7 +37,7 @@ class ShopScreen extends StatelessWidget {
   }
 }
 
-/// Cart icon with an item-count badge.
+/// Cart icon with an item-count badge (hidden while the cart is empty).
 class _CartButton extends StatelessWidget {
   const _CartButton();
 
@@ -48,25 +48,33 @@ class _CartButton extends StatelessWidget {
       child: SizedBox(
         width: 40,
         height: 40,
-        child: Stack(
-          clipBehavior: Clip.none,
-          children: [
-            const Center(child: Icon(Icons.shopping_cart_rounded, size: 28)),
-            Positioned(
-              top: 0,
-              right: 0,
-              child: Container(
-                width: 18,
-                height: 18,
-                alignment: Alignment.center,
-                decoration: const BoxDecoration(shape: BoxShape.circle, color: AppColors.primary),
-                child: Text(
-                  '${cartItems.length}',
-                  style: AppText.sans(11, color: AppColors.onPrimary, weight: FontWeight.w700),
-                ),
-              ),
-            ),
-          ],
+        child: ListenableBuilder(
+          listenable: shopController,
+          builder: (context, _) {
+            final count = shopController.itemCount;
+            return Stack(
+              clipBehavior: Clip.none,
+              children: [
+                const Center(child: Icon(Icons.shopping_cart_rounded, size: 28)),
+                if (count > 0)
+                  Positioned(
+                    top: 0,
+                    right: 0,
+                    child: Container(
+                      constraints: const BoxConstraints(minWidth: 18),
+                      height: 18,
+                      padding: const EdgeInsets.symmetric(horizontal: 4),
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(borderRadius: BorderRadius.circular(9), color: AppColors.primary),
+                      child: Text(
+                        '$count',
+                        style: AppText.sans(11, color: AppColors.onPrimary, weight: FontWeight.w700),
+                      ),
+                    ),
+                  ),
+              ],
+            );
+          },
         ),
       ),
     );

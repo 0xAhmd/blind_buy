@@ -2,60 +2,60 @@ import 'package:flutter/material.dart';
 
 import 'package:blind_buy/core/core.dart';
 
-class CartScreen extends StatefulWidget {
+class CartScreen extends StatelessWidget {
   const CartScreen({super.key});
 
   @override
-  State<CartScreen> createState() => _CartScreenState();
-}
-
-class _CartScreenState extends State<CartScreen> {
-  // Local copy so items can be removed on this screen (no shared cart state yet).
-  late final List<Product> _items = List.of(cartItems);
-
-  @override
   Widget build(BuildContext context) {
-    final totals = OrderTotals(_items.fold<double>(0, (sum, p) => sum + p.price));
-    return PageScaffold(
-      title: 'My Cart',
-      trailing: _items.isEmpty ? null : HeaderAction('Clear all', onTap: () => setState(_items.clear)),
-      bottom: _items.isEmpty
-          ? null
-          : PrimaryButton(
-              label: 'Proceed to Checkout',
-              height: 44,
-              onPressed: () => Navigator.pushNamed(context, Routes.checkoutAddress),
-            ),
-      body: _items.isEmpty
-          ? Center(child: Text('Your cart is empty', style: AppText.sans(16, color: AppColors.textMuted)))
-          : ListView(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
-              children: [
-                Text('${_items.length} Items', style: AppText.sectionTitle),
-                const SizedBox(height: 16),
-                for (final product in _items)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 16),
-                    child: _CartItem(product: product, onRemove: () => setState(() => _items.remove(product))),
-                  ),
-                const SizedBox(height: 8),
-                const SectionTitle('Order Summary'),
-                const SizedBox(height: 16),
-                OrderSummaryCard(totals: totals, itemCount: _items.length),
-              ],
-            ),
+    // Rebuilds whenever the shared cart changes (remove, clear, add elsewhere).
+    return ListenableBuilder(
+      listenable: shopController,
+      builder: (context, _) {
+        final lines = shopController.cart;
+        final totals = OrderTotals(shopController.subtotal);
+        return PageScaffold(
+          title: 'My Cart',
+          trailing: lines.isEmpty ? null : HeaderAction('Clear all', onTap: shopController.clearCart),
+          bottom: lines.isEmpty
+              ? null
+              : PrimaryButton(
+                  label: 'Proceed to Checkout',
+                  height: 44,
+                  onPressed: () => Navigator.pushNamed(context, Routes.checkoutAddress),
+                ),
+          body: lines.isEmpty
+              ? Center(child: Text('Your cart is empty', style: AppText.sans(16, color: AppColors.textMuted)))
+              : ListView(
+                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+                  children: [
+                    Text('${shopController.itemCount} Items', style: AppText.sectionTitle),
+                    const SizedBox(height: 16),
+                    for (final line in lines)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 16),
+                        child: _CartItem(line: line, onRemove: () => shopController.removeFromCart(line.product)),
+                      ),
+                    const SizedBox(height: 8),
+                    const SectionTitle('Order Summary'),
+                    const SizedBox(height: 16),
+                    OrderSummaryCard(totals: totals, itemCount: shopController.itemCount),
+                  ],
+                ),
+        );
+      },
     );
   }
 }
 
 class _CartItem extends StatelessWidget {
-  const _CartItem({required this.product, required this.onRemove});
+  const _CartItem({required this.line, required this.onRemove});
 
-  final Product product;
+  final CartLine line;
   final VoidCallback onRemove;
 
   @override
   Widget build(BuildContext context) {
+    final product = line.product;
     return SurfaceCard(
       radius: 20,
       onTap: () => Navigator.pushNamed(context, Routes.product, arguments: product),
@@ -80,7 +80,7 @@ class _CartItem extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(product.priceLabel, style: AppText.price),
-                    Text('1 Item', style: AppText.caption),
+                    Text(line.quantity == 1 ? '1 Item' : '${line.quantity} Items', style: AppText.caption),
                   ],
                 ),
               ],

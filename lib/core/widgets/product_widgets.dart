@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../data/models.dart';
+import '../data/shop_controller.dart';
 import '../routes.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_text.dart';
@@ -139,7 +140,10 @@ class ProductListTile extends StatelessWidget {
                 const SizedBox(width: 12),
                 SquareIconButton(
                   icon: Icons.add,
-                  onTap: () => showSnack(context, '${product.name} added to cart'),
+                  onTap: () {
+                    shopController.addToCart(product);
+                    showSnack(context, '${product.name} added to cart');
+                  },
                 ),
               ],
             ),

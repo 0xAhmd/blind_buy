@@ -13,7 +13,6 @@ class ProductScreen extends StatefulWidget {
 
 class _ProductScreenState extends State<ProductScreen> {
   int _quantity = 1;
-  bool _liked = false;
 
   Product get _product => widget.product;
 
@@ -28,9 +27,9 @@ class _ProductScreenState extends State<ProductScreen> {
             image: _product.hero ?? _product.image,
             tint: _product.tint,
             trailing: SquareIconButton(
-              icon: _liked ? Icons.favorite : Icons.favorite_border,
+              icon: shopController.isWished(_product) ? Icons.favorite : Icons.favorite_border,
               size: 40,
-              onTap: () => setState(() => _liked = !_liked),
+              onTap: () => setState(() => shopController.toggleWish(_product)),
             ),
           ),
           Padding(
@@ -195,7 +194,10 @@ class _ProductScreenState extends State<ProductScreen> {
           PrimaryButton(
             label: 'Add to Cart',
             height: 44,
-            onPressed: () => showSnack(context, '${_product.name} × $_quantity added to cart'),
+            onPressed: () {
+              shopController.addToCart(_product, _quantity);
+              showSnack(context, '${_product.name} × $_quantity added to cart');
+            },
           ),
         ],
       ),
