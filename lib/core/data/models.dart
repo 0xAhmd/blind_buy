@@ -107,3 +107,24 @@ class TrackingEvent {
   final String place;
   final String time;
 }
+
+/// The signed-in user.
+class AppUser {
+  const AppUser({required this.id, required this.name, required this.email});
+
+  final String id;
+  final String name;
+  final String email;
+
+  /// "@ahmed" from "ahmed@mail.com"
+  String get handle => '@${email.split('@').first}';
+  String get firstName => name.trim().split(' ').first;
+}
+
+/// Passed from the OTP screen to the new-password screen.
+class ResetArgs {
+  const ResetArgs({required this.email, required this.code});
+
+  final String email;
+  final String code;
+}

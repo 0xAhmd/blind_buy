@@ -14,7 +14,10 @@ class _SplashScreenState extends State<SplashScreen> {
   void initState() {
     super.initState();
     Future.delayed(const Duration(seconds: 2), () {
-      if (mounted) Navigator.pushReplacementNamed(context, Routes.onboarding);
+      if (!mounted) return;
+      // Already signed in from a remembered session? Skip onboarding.
+      final next = authController.isSignedIn ? Routes.main : Routes.onboarding;
+      Navigator.pushReplacementNamed(context, next);
     });
   }
 

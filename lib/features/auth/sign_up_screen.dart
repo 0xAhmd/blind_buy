@@ -2,8 +2,55 @@ import 'package:flutter/material.dart';
 
 import 'package:blind_buy/core/core.dart';
 
-class SignUpScreen extends StatelessWidget {
+class SignUpScreen extends StatefulWidget {
   const SignUpScreen({super.key});
+
+  @override
+  State<SignUpScreen> createState() => _SignUpScreenState();
+}
+
+class _SignUpScreenState extends State<SignUpScreen> {
+  final _name = TextEditingController();
+  final _email = TextEditingController();
+  final _password = TextEditingController();
+  final _confirm = TextEditingController();
+  bool _busy = false;
+  String? _error;
+
+  @override
+  void dispose() {
+    _name.dispose();
+    _email.dispose();
+    _password.dispose();
+    _confirm.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    final problem = validateName(_name.text) ??
+        validateEmail(_email.text) ??
+        validatePassword(_password.text) ??
+        validateConfirm(_password.text, _confirm.text);
+    if (problem != null) {
+      setState(() => _error = problem);
+      return;
+    }
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      await authController.signUp(name: _name.text, email: _email.text, password: _password.text);
+      if (!mounted) return;
+      Navigator.pushNamedAndRemoveUntil(context, Routes.main, (_) => false);
+    } on AuthException catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _busy = false;
+        _error = e.message;
+      });
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -24,22 +71,31 @@ class SignUpScreen extends StatelessWidget {
                 padding: const EdgeInsets.all(24),
                 child: Column(
                   children: [
-                    const AppTextField(hint: 'Full name', icon: Icons.person_rounded),
+                    AppTextField(controller: _name, hint: 'Full name', icon: Icons.person_rounded),
                     const SizedBox(height: 16),
-                    const AppTextField(
+                    AppTextField(
+                      controller: _email,
                       hint: 'Write your Email',
                       icon: Icons.email_rounded,
                       keyboardType: TextInputType.emailAddress,
                     ),
                     const SizedBox(height: 16),
-                    const AppTextField(hint: 'Write your Password', icon: Icons.password, obscure: true),
-                    const SizedBox(height: 16),
-                    const AppTextField(hint: 'Confirm your Password', icon: Icons.password, obscure: true),
-                    const SizedBox(height: 24),
-                    PrimaryButton(
-                      label: 'Register',
-                      onPressed: () => Navigator.pushNamedAndRemoveUntil(context, Routes.main, (_) => false),
+                    AppTextField(
+                      controller: _password,
+                      hint: 'Write your Password',
+                      icon: Icons.password,
+                      obscure: true,
                     ),
+                    const SizedBox(height: 16),
+                    AppTextField(
+                      controller: _confirm,
+                      hint: 'Confirm your Password',
+                      icon: Icons.password,
+                      obscure: true,
+                    ),
+                    const SizedBox(height: 24),
+                    FormError(_error),
+                    PrimaryButton(label: _busy ? 'Creating account...' : 'Register', onPressed: _busy ? null : _submit),
                     const SizedBox(height: 16),
                     Text.rich(
                       textAlign: TextAlign.center,

@@ -10,7 +10,41 @@ class SignInScreen extends StatefulWidget {
 }
 
 class _SignInScreenState extends State<SignInScreen> {
+  final _email = TextEditingController();
+  final _password = TextEditingController();
   bool _remember = false;
+  bool _busy = false;
+  String? _error;
+
+  @override
+  void dispose() {
+    _email.dispose();
+    _password.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    final problem = validateEmail(_email.text) ?? (_password.text.isEmpty ? 'Please enter your password' : null);
+    if (problem != null) {
+      setState(() => _error = problem);
+      return;
+    }
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      await authController.signIn(email: _email.text, password: _password.text, remember: _remember);
+      if (!mounted) return;
+      Navigator.pushNamedAndRemoveUntil(context, Routes.main, (_) => false);
+    } on AuthException catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _busy = false;
+        _error = e.message;
+      });
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -31,20 +65,24 @@ class _SignInScreenState extends State<SignInScreen> {
                 padding: const EdgeInsets.all(24),
                 child: Column(
                   children: [
-                    const AppTextField(
+                    AppTextField(
+                      controller: _email,
                       hint: 'Write your Email',
                       icon: Icons.email_rounded,
                       keyboardType: TextInputType.emailAddress,
                     ),
                     const SizedBox(height: 16),
-                    const AppTextField(hint: 'Write your Password', icon: Icons.password, obscure: true),
+                    AppTextField(
+                      controller: _password,
+                      hint: 'Write your Password',
+                      icon: Icons.password,
+                      obscure: true,
+                    ),
                     const SizedBox(height: 16),
                     _rememberRow(context),
                     const SizedBox(height: 24),
-                    PrimaryButton(
-                      label: 'Log In',
-                      onPressed: () => Navigator.pushNamedAndRemoveUntil(context, Routes.main, (_) => false),
-                    ),
+                    FormError(_error),
+                    PrimaryButton(label: _busy ? 'Logging in...' : 'Log In', onPressed: _busy ? null : _submit),
                     const SizedBox(height: 24),
                     Text('— Or Log In With —', style: AppText.caption),
                     const SizedBox(height: 16),

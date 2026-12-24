@@ -56,3 +56,26 @@ class AppTextField extends StatelessWidget {
     );
   }
 }
+
+/// Red message shown above a form button. Shows nothing when [message] is null.
+class FormError extends StatelessWidget {
+  const FormError(this.message, {super.key});
+
+  final String? message;
+
+  @override
+  Widget build(BuildContext context) {
+    if (message == null) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Icon(Icons.error_outline, size: 16, color: AppColors.danger),
+          const SizedBox(width: 8),
+          Expanded(child: Text(message!, style: AppText.sans(13, color: AppColors.danger))),
+        ],
+      ),
+    );
+  }
+}

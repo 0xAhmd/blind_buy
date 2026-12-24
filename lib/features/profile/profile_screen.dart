@@ -54,8 +54,8 @@ class _ProfileHeader extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Satoru Gojo', style: AppText.serif(24, weight: FontWeight.w600)),
-              Text('@gojo · Cairo, EGY', style: AppText.serif(14, color: AppColors.textSecondary)),
+              Text(authController.user?.name ?? 'Guest', style: AppText.serif(24, weight: FontWeight.w600)),
+              Text(authController.user?.handle ?? '', style: AppText.serif(14, color: AppColors.textSecondary)),
             ],
           ),
         ),
@@ -204,7 +204,7 @@ class _SettingsList extends StatelessWidget {
             icon: Icons.logout,
             label: 'Logout',
             destructive: true,
-            onTap: () => Navigator.pushNamedAndRemoveUntil(context, Routes.signIn, (_) => false),
+            onTap: () => signOutAndGoToSignIn(context),
           ),
         ],
       ),

@@ -83,7 +83,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   icon: Icons.logout,
                   label: 'Sign Out',
                   trailing: const SizedBox.shrink(),
-                  onTap: () => Navigator.pushNamedAndRemoveUntil(context, Routes.signIn, (_) => false),
+                  onTap: () => signOutAndGoToSignIn(context),
                 ),
                 const Divider(height: 24),
                 SettingsTile(
@@ -119,8 +119,8 @@ class _ProfileCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Satoru Gojo', style: AppText.serif(24, weight: FontWeight.w600)),
-                Text('@gojo · Cairo, EGY', style: AppText.serif(14, color: AppColors.textSecondary)),
+                Text(authController.user?.name ?? 'Guest', style: AppText.serif(24, weight: FontWeight.w600)),
+                Text(authController.user?.handle ?? '', style: AppText.serif(14, color: AppColors.textSecondary)),
               ],
             ),
           ),

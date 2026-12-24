@@ -1,5 +1,10 @@
 import 'package:flutter/material.dart';
 
 import 'app.dart';
+import 'core/core.dart';
 
-void main() => runApp(const BlindBuyApp());
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await authController.init(); // restore the last signed-in user
+  runApp(const BlindBuyApp());
+}

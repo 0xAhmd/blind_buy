@@ -10,6 +10,8 @@ dependencies:
   flutter:
     sdk: flutter
   google_fonts: ^6.2.1
+  shared_preferences: ^2.3.0 # stores accounts on the device
+  crypto: ^3.0.3 # password hashing
 
 dev_dependencies:
   flutter_test:
