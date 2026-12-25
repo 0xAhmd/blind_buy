@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../data/models.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_text.dart';
 import '../utils/helpers.dart';
@@ -110,18 +111,6 @@ class SelectableCard extends StatelessWidget {
       ),
     );
   }
-}
-
-/// Price breakdown. Promo BLINDBUY15 = 15% off, VAT = 14% of the discounted price.
-class OrderTotals {
-  const OrderTotals(this.subtotal, {this.shipping = 0});
-
-  final double subtotal;
-  final double shipping;
-
-  double get discount => subtotal * 0.15;
-  double get vat => (subtotal - discount) * 0.14;
-  double get total => subtotal - discount + vat + shipping;
 }
 
 class OrderSummaryCard extends StatelessWidget {

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../utils/date_format.dart';
+
 /// Simple UI models. No backend yet, so these only carry what the screens show.
 class Product {
   const Product({
@@ -25,20 +27,76 @@ class Product {
 
 enum OrderStatus { placed, confirmed, shipped, delivered }
 
+/// Price breakdown. Promo BLINDBUY15 = 15% off, VAT = 14% of the discounted price.
+class OrderTotals {
+  const OrderTotals(this.subtotal, {this.shipping = 0});
+
+  final double subtotal;
+  final double shipping;
+
+  double get discount => subtotal * 0.15;
+  double get vat => (subtotal - discount) * 0.14;
+  double get total => subtotal - discount + vat + shipping;
+}
+
+/// One product in an order. [unitPrice] is the price when the order was placed.
+class OrderItem {
+  const OrderItem(this.product, this.quantity, this.unitPrice);
+
+  final Product product;
+  final int quantity;
+  final double unitPrice;
+
+  double get total => unitPrice * quantity;
+}
+
 class Order {
   const Order({
     required this.id,
-    required this.date,
-    required this.status,
-    required this.product,
-    required this.quantity,
+    required this.placedAt,
+    required this.items,
+    required this.address,
+    required this.deliveryTitle,
+    required this.etaDays,
+    required this.paymentTitle,
+    required this.subtotal,
+    required this.shipping,
   });
 
-  final String id;
-  final String date;
-  final OrderStatus status;
-  final Product product;
-  final int quantity;
+  final int id;
+  final DateTime placedAt;
+  final List<OrderItem> items;
+  final Address address;
+  final String deliveryTitle;
+  final int etaDays;
+  final String paymentTitle;
+  final double subtotal;
+  final double shipping;
+
+  /// "BB-1001"
+  String get number => 'BB-${1000 + id}';
+  String get trackingNumber => 'BBX${id.toString().padLeft(6, '0')}EG';
+
+  OrderTotals get totals => OrderTotals(subtotal, shipping: shipping);
+  double get total => totals.total;
+  int get itemCount => items.fold(0, (sum, item) => sum + item.quantity);
+  DateTime get estimatedDelivery => placedAt.add(Duration(days: etaDays));
+
+  // There is no real courier, so the status moves forward with time.
+  // Minutes after placing: confirmed at 1, shipped at 3, delivered at 6.
+  static const stepMinutes = [0, 1, 3, 6];
+
+  DateTime stepTime(OrderStatus status) => placedAt.add(Duration(minutes: stepMinutes[status.index]));
+
+  OrderStatus statusAt(DateTime now) {
+    var status = OrderStatus.placed;
+    for (final candidate in OrderStatus.values) {
+      if (!now.isBefore(stepTime(candidate))) status = candidate;
+    }
+    return status;
+  }
+
+  OrderStatus get status => statusAt(DateTime.now());
 
   /// Index of the last completed tracker step (0..3).
   int get step => status.index;
@@ -50,7 +108,21 @@ class Order {
         OrderStatus.delivered => 'Delivered',
       };
 
-  double get total => product.price * quantity;
+  /// Tracking history so far, newest first.
+  List<TrackingEvent> timeline(DateTime now) {
+    final events = <TrackingEvent>[];
+    for (final status in OrderStatus.values) {
+      if (now.isBefore(stepTime(status))) break;
+      final (title, place) = switch (status) {
+        OrderStatus.placed => ('Order Placed', 'Blind Buy app'),
+        OrderStatus.confirmed => ('Order Confirmed', 'Blind Buy Fulfillment Center, Cairo'),
+        OrderStatus.shipped => ('Package Shipped', 'Cairo Sortation Facility'),
+        OrderStatus.delivered => ('Delivered', address.line),
+      };
+      events.add(TrackingEvent(title: title, place: place, time: formatDateTime(stepTime(status), now)));
+    }
+    return events.reversed.toList();
+  }
 }
 
 class AppNotification {

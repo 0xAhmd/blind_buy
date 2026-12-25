@@ -2,8 +2,9 @@ import 'dart:convert';
 import 'dart:math';
 
 import 'package:crypto/crypto.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:sqflite/sqflite.dart';
 
+import 'app_database.dart';
 import 'models.dart';
 
 /// Error with a message that is safe to show to the user.
@@ -17,7 +18,7 @@ class AuthException implements Exception {
 }
 
 /// Everything the app needs from an auth backend.
-/// [LocalAuthRepository] stores accounts on the device. To use a real backend later
+/// [LocalAuthRepository] stores accounts in the local SQLite database. To use a real backend later
 /// (Supabase, Firebase...), write another class that implements this and swap it
 /// in `auth_controller.dart`. No screen has to change.
 abstract class AuthRepository {
@@ -41,31 +42,19 @@ abstract class AuthRepository {
 }
 
 class LocalAuthRepository implements AuthRepository {
-  static const _usersKey = 'auth_users';
-  static const _sessionKey = 'auth_session_user_id';
+  LocalAuthRepository(this._appDb);
 
+  static const _sessionKey = 'session_user_id';
+
+  final AppDatabase _appDb;
   final _random = Random.secure();
 
   // Reset codes only live in memory, so they disappear when the app closes.
   final Map<String, String> _resetCodes = {};
 
-  Future<SharedPreferences> get _prefs => SharedPreferences.getInstance();
+  Future<Database> get _db => _appDb.database;
 
-  // ---- storage helpers ----------------------------------------------------
-
-  Future<List<Map<String, dynamic>>> _readUsers() async {
-    final raw = (await _prefs).getString(_usersKey);
-    if (raw == null) return [];
-    return (jsonDecode(raw) as List).map((e) => Map<String, dynamic>.from(e as Map)).toList();
-  }
-
-  Future<void> _writeUsers(List<Map<String, dynamic>> users) async {
-    await (await _prefs).setString(_usersKey, jsonEncode(users));
-  }
-
-  Future<void> _saveSession(String userId) async {
-    await (await _prefs).setString(_sessionKey, userId);
-  }
+  // ---- helpers ------------------------------------------------------------
 
   String _normalize(String email) => email.trim().toLowerCase();
 
@@ -74,43 +63,56 @@ class LocalAuthRepository implements AuthRepository {
   /// Passwords are never stored: only a salted SHA-256 hash.
   String _hash(String password, String salt) => sha256.convert(utf8.encode('$salt:$password')).toString();
 
-  AppUser _toUser(Map<String, dynamic> map) =>
-      AppUser(id: map['id'] as String, name: map['name'] as String, email: map['email'] as String);
+  AppUser _toUser(Map<String, Object?> row) =>
+      AppUser(id: row['id'] as String, name: row['name'] as String, email: row['email'] as String);
 
-  Future<Map<String, dynamic>> _findByEmail(String email) async {
-    final users = await _readUsers();
-    final match = users.where((u) => u['email'] == _normalize(email));
-    if (match.isEmpty) throw const AuthException('No account found for this email');
-    return match.first;
+  Future<Map<String, Object?>> _findByEmail(String email) async {
+    final rows = await (await _db).query('users', where: 'email = ?', whereArgs: [_normalize(email)], limit: 1);
+    if (rows.isEmpty) throw const AuthException('No account found for this email');
+    return rows.first;
+  }
+
+  Future<void> _saveSession(String userId) async {
+    await (await _db).insert(
+      'app_meta',
+      {'key': _sessionKey, 'value': userId},
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
+  }
+
+  Future<void> _clearSession() async {
+    await (await _db).delete('app_meta', where: 'key = ?', whereArgs: [_sessionKey]);
   }
 
   // ---- AuthRepository -----------------------------------------------------
 
   @override
   Future<AppUser?> restoreSession() async {
-    final id = (await _prefs).getString(_sessionKey);
-    if (id == null) return null;
-    final users = await _readUsers();
-    final match = users.where((u) => u['id'] == id);
-    return match.isEmpty ? null : _toUser(match.first);
+    final db = await _db;
+    final meta = await db.query('app_meta', where: 'key = ?', whereArgs: [_sessionKey], limit: 1);
+    if (meta.isEmpty) return null;
+    final users = await db.query('users', where: 'id = ?', whereArgs: [meta.first['value']], limit: 1);
+    return users.isEmpty ? null : _toUser(users.first);
   }
 
   @override
   Future<AppUser> signUp({required String name, required String email, required String password}) async {
-    final users = await _readUsers();
-    if (users.any((u) => u['email'] == _normalize(email))) {
+    final db = await _db;
+    final existing = await db.query('users', columns: ['id'], where: 'email = ?', whereArgs: [_normalize(email)], limit: 1);
+    if (existing.isNotEmpty) {
       throw const AuthException('An account with this email already exists');
     }
     final salt = _newSalt();
-    final user = {
+    final user = <String, Object?>{
       'id': DateTime.now().microsecondsSinceEpoch.toString(),
       'name': name.trim(),
       'email': _normalize(email),
       'salt': salt,
       'hash': _hash(password, salt),
+      'created_at': DateTime.now().millisecondsSinceEpoch,
     };
-    await _writeUsers([...users, user]);
-    await _saveSession(user['id']!);
+    await db.insert('users', user);
+    await _saveSession(user['id'] as String);
     return _toUser(user);
   }
 
@@ -123,15 +125,13 @@ class LocalAuthRepository implements AuthRepository {
     if (remember) {
       await _saveSession(user['id'] as String);
     } else {
-      await (await _prefs).remove(_sessionKey);
+      await _clearSession();
     }
     return _toUser(user);
   }
 
   @override
-  Future<void> signOut() async {
-    await (await _prefs).remove(_sessionKey);
-  }
+  Future<void> signOut() => _clearSession();
 
   @override
   Future<String> requestPasswordReset(String email) async {
@@ -151,13 +151,14 @@ class LocalAuthRepository implements AuthRepository {
   @override
   Future<void> resetPassword({required String email, required String code, required String newPassword}) async {
     await verifyResetCode(email: email, code: code);
-    final users = await _readUsers();
-    final index = users.indexWhere((u) => u['email'] == _normalize(email));
-    if (index < 0) throw const AuthException('No account found for this email');
+    final user = await _findByEmail(email);
     final salt = _newSalt();
-    users[index]['salt'] = salt;
-    users[index]['hash'] = _hash(newPassword, salt);
-    await _writeUsers(users);
+    await (await _db).update(
+      'users',
+      {'salt': salt, 'hash': _hash(newPassword, salt)},
+      where: 'id = ?',
+      whereArgs: [user['id']],
+    );
     _resetCodes.remove(_normalize(email));
   }
 }

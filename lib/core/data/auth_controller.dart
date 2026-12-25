@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 
+import 'app_database.dart';
 import 'auth_repository.dart';
 import 'models.dart';
 
@@ -47,4 +48,4 @@ class AuthController extends ChangeNotifier {
 }
 
 /// The one app-wide instance. To switch backend, change the repository here.
-final authController = AuthController(LocalAuthRepository());
+final authController = AuthController(LocalAuthRepository(appDatabase));

@@ -2,35 +2,39 @@ import 'package:flutter/material.dart';
 
 import 'package:blind_buy/core/core.dart';
 
-/// Package tracking page. All values are mock data.
+/// Package tracking page for one order (passed as the route argument).
 class TrackOrderScreen extends StatelessWidget {
   const TrackOrderScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final order = ModalRoute.of(context)!.settings.arguments as Order;
     return PageScaffold(
       title: 'Track Package',
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
-        children: const [
-          SectionTitle('Tracking Information', serif: true),
-          SizedBox(height: 16),
-          _InfoCard(),
-          SizedBox(height: 24),
-          SectionTitle('Package Location Details', serif: true),
-          SizedBox(height: 4),
-          _TapHint(),
-          SizedBox(height: 16),
-          _MapPlaceholder(),
-          SizedBox(height: 24),
-          SectionTitle('Tracking History', serif: true),
-          SizedBox(height: 16),
-          _Timeline(),
-          SizedBox(height: 24),
-          SectionTitle('Package Info', serif: true),
-          SizedBox(height: 16),
-          _PackageInfo(),
-        ],
+      // The status follows the clock, so rebuild every few seconds.
+      body: PeriodicRebuild(
+        builder: (context) => ListView(
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+          children: [
+            const SectionTitle('Tracking Information', serif: true),
+            const SizedBox(height: 16),
+            _InfoCard(order: order),
+            const SizedBox(height: 24),
+            const SectionTitle('Package Location Details', serif: true),
+            const SizedBox(height: 4),
+            const _TapHint(),
+            const SizedBox(height: 16),
+            const _MapPlaceholder(),
+            const SizedBox(height: 24),
+            const SectionTitle('Tracking History', serif: true),
+            const SizedBox(height: 16),
+            _Timeline(events: order.timeline(DateTime.now())),
+            const SizedBox(height: 24),
+            const SectionTitle('Package Info', serif: true),
+            const SizedBox(height: 16),
+            _PackageInfo(order: order),
+          ],
+        ),
       ),
     );
   }
@@ -62,33 +66,41 @@ class _KeyValue extends StatelessWidget {
 }
 
 class _InfoCard extends StatelessWidget {
-  const _InfoCard();
+  const _InfoCard({required this.order});
+
+  final Order order;
 
   @override
   Widget build(BuildContext context) {
+    final delivered = order.status == OrderStatus.delivered;
+    final now = DateTime.now();
     return SurfaceCard(
       child: Column(
         children: [
-          Text('1Z999AA1234567890', style: AppText.sans(18, weight: FontWeight.w600)),
+          Text(order.trackingNumber, style: AppText.sans(18, weight: FontWeight.w600)),
           const SizedBox(height: 4),
-          Text('UPS Ground', style: AppText.caption),
+          Text('Blind Buy Express', style: AppText.caption),
           const Padding(padding: EdgeInsets.symmetric(vertical: 16), child: Divider()),
-          const _KeyValue('Estimated Delivery', 'Tomorrow, March 16, By: 8:00PM'),
+          if (delivered)
+            _KeyValue('Delivered', formatDateTime(order.stepTime(OrderStatus.delivered), now))
+          else
+            _KeyValue('Estimated Delivery', formatDate(order.estimatedDelivery)),
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 7),
             child: Row(
               children: [
                 Text('Current Status', style: AppText.sans(14)),
                 const Spacer(),
-                const StatusChip('In Transit'),
+                StatusChip(order.statusLabel),
               ],
             ),
           ),
-          const _KeyValue('Shipped Date', 'March 14, 2024'),
-          const _KeyValue('Service Type', 'UPS Ground'),
-          const _KeyValue('Weight', '2.1 lbs'),
-          const _KeyValue('Shipping from', 'Los Angeles, CA'),
-          const _KeyValue('Delivery Address', 'New York, NY 10001'),
+          _KeyValue('Order', '#${order.number}'),
+          _KeyValue('Order Date', formatDate(order.placedAt)),
+          _KeyValue('Service Type', order.deliveryTitle),
+          _KeyValue('Items', '${order.itemCount}'),
+          const _KeyValue('Shipping from', 'Cairo, Egypt'),
+          _KeyValue('Delivery Address', order.address.line),
         ],
       ),
     );
@@ -126,14 +138,16 @@ class _MapPlaceholder extends StatelessWidget {
 }
 
 class _Timeline extends StatelessWidget {
-  const _Timeline();
+  const _Timeline({required this.events});
+
+  final List<TrackingEvent> events;
 
   @override
   Widget build(BuildContext context) {
     return Column(
       children: [
-        for (var i = 0; i < trackingEvents.length; i++)
-          _TimelineRow(event: trackingEvents[i], isFirst: i == 0, isLast: i == trackingEvents.length - 1),
+        for (var i = 0; i < events.length; i++)
+          _TimelineRow(event: events[i], isFirst: i == 0, isLast: i == events.length - 1),
       ],
     );
   }
@@ -190,42 +204,44 @@ class _TimelineRow extends StatelessWidget {
 }
 
 class _PackageInfo extends StatelessWidget {
-  const _PackageInfo();
+  const _PackageInfo({required this.order});
 
-  // Subtotal + shipping + tax = total.
-  static const _subtotal = 374.99;
-  static const _shipping = 9.99;
-  static const _tax = 7.20;
+  final Order order;
 
   @override
   Widget build(BuildContext context) {
-    const total = _subtotal + _shipping + _tax;
+    final totals = order.totals;
     return SurfaceCard(
       child: Column(
         children: [
-          Row(
-            children: [
-              ProductImage(product: hommeIntense, size: 79, radius: 16),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('Homme Intense EDP', style: AppText.sans(15, weight: FontWeight.w500)),
-                    const SizedBox(height: 2),
-                    Text('DIOR', style: AppText.brand),
-                    const SizedBox(height: 6),
-                    Text('Total Paid: ${money(total)}', style: AppText.price),
-                  ],
+          for (var i = 0; i < order.items.length; i++) ...[
+            if (i > 0) const SizedBox(height: 12),
+            Row(
+              children: [
+                ProductImage(product: order.items[i].product, size: 64, radius: 14),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(order.items[i].product.name, style: AppText.sans(15, weight: FontWeight.w500)),
+                      const SizedBox(height: 2),
+                      Text(order.items[i].product.brand, style: AppText.brand),
+                      const SizedBox(height: 6),
+                      Text('${order.items[i].quantity} × ${money(order.items[i].unitPrice)}', style: AppText.price),
+                    ],
+                  ),
                 ),
-              ),
-            ],
-          ),
+              ],
+            ),
+          ],
           const Padding(padding: EdgeInsets.symmetric(vertical: 16), child: Divider()),
-          _KeyValue('Subtotal', money(_subtotal)),
-          _KeyValue('Shipping', money(_shipping)),
-          _KeyValue('Tax', money(_tax)),
-          _KeyValue('Total', money(total), bold: true),
+          _KeyValue('Subtotal', money(totals.subtotal)),
+          _KeyValue('Promo BLINDBUY15', '−${money(totals.discount)}'),
+          _KeyValue('Shipping', totals.shipping == 0 ? 'FREE' : money(totals.shipping)),
+          _KeyValue('VAT (14%)', money(totals.vat)),
+          _KeyValue('Total', money(totals.total), bold: true),
+          _KeyValue('Paid with', order.paymentTitle),
         ],
       ),
     );

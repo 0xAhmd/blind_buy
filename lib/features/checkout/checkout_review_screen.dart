@@ -3,8 +3,33 @@ import 'package:flutter/material.dart';
 import 'package:blind_buy/core/core.dart';
 
 /// Checkout step 3: review everything and place the order.
-class CheckoutReviewScreen extends StatelessWidget {
+class CheckoutReviewScreen extends StatefulWidget {
   const CheckoutReviewScreen({super.key});
+
+  @override
+  State<CheckoutReviewScreen> createState() => _CheckoutReviewScreenState();
+}
+
+class _CheckoutReviewScreenState extends State<CheckoutReviewScreen> {
+  bool _placing = false;
+
+  Future<void> _placeOrder() async {
+    setState(() => _placing = true);
+    try {
+      final order = await shopController.placeOrder();
+      if (!mounted) return;
+      Navigator.pushNamedAndRemoveUntil(
+        context,
+        Routes.orderConfirmed,
+        ModalRoute.withName(Routes.main),
+        arguments: order,
+      );
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _placing = false);
+      showSnack(context, 'Could not place the order. Please try again.');
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -16,17 +41,8 @@ class CheckoutReviewScreen extends StatelessWidget {
     return PageScaffold(
       title: 'Review Order',
       bottom: PrimaryButton(
-        label: 'Place Order ${money(totals.total)}',
-        onPressed: lines.isEmpty
-            ? null
-            : () {
-                shopController.clearCart();
-                Navigator.pushNamedAndRemoveUntil(
-                  context,
-                  Routes.orderConfirmed,
-                  ModalRoute.withName(Routes.main),
-                );
-              },
+        label: _placing ? 'Placing order...' : 'Place Order ${money(totals.total)}',
+        onPressed: lines.isEmpty || _placing ? null : _placeOrder,
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),

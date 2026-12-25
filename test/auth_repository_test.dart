@@ -1,16 +1,26 @@
+import 'dart:convert';
+
 import 'package:blind_buy/core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
+  setUpAll(() {
+    sqfliteFfiInit();
+    databaseFactory = databaseFactoryFfi; // run SQLite on the computer
+  });
+
+  late AppDatabase db;
   late LocalAuthRepository repo;
 
   setUp(() {
-    SharedPreferences.setMockInitialValues({});
-    repo = LocalAuthRepository();
+    db = AppDatabase(path: inMemoryDatabasePath); // a fresh empty database per test
+    repo = LocalAuthRepository(db);
   });
+
+  tearDown(() => db.close());
 
   Future<AppUser> register() => repo.signUp(name: 'Ahmed Emad', email: 'Ahmed@Mail.com', password: 'secret1');
 
@@ -34,8 +44,8 @@ void main() {
 
   test('password is not stored in plain text', () async {
     await register();
-    final raw = (await SharedPreferences.getInstance()).getString('auth_users')!;
-    expect(raw.contains('secret1'), isFalse);
+    final rows = await (await db.database).query('users');
+    expect(jsonEncode(rows).contains('secret1'), isFalse);
   });
 
   test('session is restored only when remember is on', () async {

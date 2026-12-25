@@ -54,21 +54,6 @@ const brandBlurb =
     'Founded in 1946, the brand revolutionized women\'s fashion with the "New Look" and '
     'continues to define modern global luxury today.';
 
-// ---- Orders / tracking ----------------------------------------------------
-
-const orders = [
-  Order(id: 'BB-4892', date: 'May 6, 2026', status: OrderStatus.shipped, product: hommeIntense, quantity: 1),
-  Order(id: 'BB-4891', date: 'May 6, 2026', status: OrderStatus.delivered, product: bleuDeChanel, quantity: 2),
-];
-
-const trackingEvents = [
-  TrackingEvent(title: 'In Transit', place: 'Philadelphia, PA - Sortation Facility', time: 'Today at 6:32 PM'),
-  TrackingEvent(title: 'Departed Facility', place: 'Chicago, IL - Distribution Center', time: 'March 14 at 11:45 PM'),
-  TrackingEvent(title: 'In Transit', place: 'Denver, CO - Sortation Facility', time: 'March 14 at 11:41 AM'),
-  TrackingEvent(title: 'Package Shipped', place: 'Los Angeles, CA - Origin Facility', time: 'March 14 at 5:30 AM'),
-  TrackingEvent(title: 'Order Processed', place: 'Atary Fulfillment Center', time: 'March 13 at 3:45 PM'),
-];
-
 // ---- Notifications --------------------------------------------------------
 
 const notificationGroups = ['Today', 'Yesterday', 'This Week'];
@@ -121,10 +106,10 @@ const articles = [
 
 // ---- Checkout -------------------------------------------------------------
 
-/// (title, subtitle, price label, shipping cost)
+/// (title, subtitle, price label, shipping cost, delivery days)
 const deliveryOptions = [
-  ('Standard Delivery', '3–5 business days', 'Free', 0.0),
-  ('Express Delivery', 'Next business day', '+\$10', 10.0),
+  ('Standard Delivery', '3–5 business days', 'Free', 0.0, 5),
+  ('Express Delivery', 'Next business day', '+\$10', 10.0, 1),
 ];
 
 const addresses = [

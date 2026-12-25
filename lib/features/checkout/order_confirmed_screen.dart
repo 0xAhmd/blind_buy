@@ -6,10 +6,10 @@ import 'package:blind_buy/core/core.dart';
 class OrderConfirmedScreen extends StatelessWidget {
   const OrderConfirmedScreen({super.key});
 
-  static const _orderNumber = '#BB-4893';
-
   @override
   Widget build(BuildContext context) {
+    final order = ModalRoute.of(context)!.settings.arguments as Order;
+    final orderNumber = '#${order.number}';
     return Scaffold(
       body: SafeArea(
         child: Padding(
@@ -38,14 +38,14 @@ class OrderConfirmedScreen extends StatelessWidget {
                         children: [
                           Text('Order Number', style: AppText.caption),
                           const SizedBox(height: 4),
-                          Text(_orderNumber, style: AppText.sans(16, weight: FontWeight.w600)),
+                          Text(orderNumber, style: AppText.sans(16, weight: FontWeight.w600)),
                         ],
                       ),
                     ),
                     IconButton(
                       icon: const Icon(Icons.copy_rounded),
                       onPressed: () {
-                        Clipboard.setData(const ClipboardData(text: _orderNumber));
+                        Clipboard.setData(ClipboardData(text: orderNumber));
                         showSnack(context, 'Order number copied');
                       },
                     ),
@@ -60,7 +60,7 @@ class OrderConfirmedScreen extends StatelessWidget {
               const SizedBox(height: 8),
               SecondaryButton(
                 label: 'Track Parcel',
-                onPressed: () => Navigator.pushNamed(context, Routes.trackOrder),
+                onPressed: () => Navigator.pushNamed(context, Routes.trackOrder, arguments: order),
               ),
             ],
           ),

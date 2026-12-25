@@ -1,20 +1,28 @@
 import 'package:blind_buy/core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
+  setUpAll(() {
+    sqfliteFfiInit();
+    databaseFactory = databaseFactoryFfi; // run SQLite on the computer
+  });
+
+  late AppDatabase db;
   late AuthController auth;
   late ShopController shop;
 
   setUp(() async {
-    SharedPreferences.setMockInitialValues({});
-    auth = AuthController(LocalAuthRepository());
-    shop = ShopController(auth);
+    db = AppDatabase(path: inMemoryDatabasePath); // a fresh empty database per test
+    auth = AuthController(LocalAuthRepository(db));
+    shop = ShopController(auth, db);
     await auth.signUp(name: 'Ahmed', email: 'a@mail.com', password: 'secret1');
     await shop.ready;
   });
+
+  tearDown(() => db.close());
 
   test('adding the same product twice increases its quantity', () {
     shop.addToCart(oudWood, 2);
@@ -46,9 +54,9 @@ void main() {
     shop.toggleWish(aventus);
     await shop.ready;
 
-    // "Restart": new controllers over the same saved data.
-    final auth2 = AuthController(LocalAuthRepository());
-    final shop2 = ShopController(auth2);
+    // "Restart": new controllers over the same database.
+    final auth2 = AuthController(LocalAuthRepository(db));
+    final shop2 = ShopController(auth2, db);
     await auth2.init();
     await shop2.init();
     expect(shop2.itemCount, 2);
@@ -68,5 +76,70 @@ void main() {
     await auth.signIn(email: 'a@mail.com', password: 'secret1');
     await shop.ready;
     expect(shop.itemCount, 1);
+  });
+
+  group('orders', () {
+    Future<Order> placeSample() async {
+      shop.addToCart(oudWood, 2);
+      shop.addToCart(aventus);
+      shop.deliveryIndex = 1; // express delivery costs 10
+      return shop.placeOrder();
+    }
+
+    test('placing an order saves it and empties the cart', () async {
+      final order = await placeSample();
+      expect(order.number, 'BB-1001');
+      expect(order.itemCount, 3);
+      expect(order.subtotal, oudWood.price * 2 + aventus.price);
+      expect(order.shipping, 10);
+      expect(order.total, OrderTotals(order.subtotal, shipping: 10).total);
+      expect(shop.cart, isEmpty);
+      expect(shop.orders.single.id, order.id);
+    });
+
+    test('orders come back after a restart, newest first', () async {
+      await placeSample();
+      shop.addToCart(hawasIce);
+      final second = await shop.placeOrder();
+      await shop.ready;
+
+      final auth2 = AuthController(LocalAuthRepository(db));
+      final shop2 = ShopController(auth2, db);
+      await auth2.init();
+      await shop2.init();
+      expect(shop2.orders.map((o) => o.id), [second.id, second.id - 1]);
+      expect(shop2.orders.first.items.single.product, hawasIce);
+      expect(shop2.orders.last.address.line, addresses[0].line);
+      expect(shop2.cart, isEmpty);
+    });
+
+    test('each user only sees their own orders', () async {
+      await placeSample();
+      await auth.signOut();
+      expect(shop.orders, isEmpty);
+      await auth.signUp(name: 'Sara', email: 's@mail.com', password: 'secret1');
+      await shop.ready;
+      expect(shop.orders, isEmpty);
+      shop.addToCart(aventus);
+      final order = await shop.placeOrder();
+      expect(order.number, 'BB-1002'); // numbers keep counting across users
+    });
+
+    test('placing an empty cart is an error', () {
+      expect(() => shop.placeOrder(), throwsStateError);
+    });
+
+    test('status and history advance with time', () async {
+      final order = await placeSample();
+      OrderStatus at(int minutes) => order.statusAt(order.placedAt.add(Duration(minutes: minutes)));
+      expect(at(0), OrderStatus.placed);
+      expect(at(2), OrderStatus.confirmed);
+      expect(at(4), OrderStatus.shipped);
+      expect(at(7), OrderStatus.delivered);
+
+      final now = order.placedAt.add(const Duration(minutes: 4));
+      final events = order.timeline(now);
+      expect(events.map((e) => e.title), ['Package Shipped', 'Order Confirmed', 'Order Placed']);
+    });
   });
 }

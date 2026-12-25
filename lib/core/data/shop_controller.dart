@@ -1,8 +1,8 @@
-import 'dart:convert';
+import 'dart:async';
 
 import 'package:flutter/foundation.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
+import 'app_database.dart';
 import 'auth_controller.dart';
 import 'mock_data.dart';
 import 'models.dart';
@@ -19,7 +19,7 @@ class CartLine {
 
 String productKey(Product product) => '${product.brand}|${product.name}';
 
-// Saved carts only store a product key; this list turns the key back into a Product.
+// The database only stores a product key; this list turns the key back into a Product.
 const _catalog = [
   bleuDeChanel,
   hawasIce,
@@ -42,15 +42,14 @@ Product? _productFromKey(String key) {
 }
 
 /// Cart, wishlist and the checkout choices, shared by every screen.
-/// Cart and wishlist are saved on the device, separately for each signed-in user.
+/// Cart and wishlist are saved in the local database, separately for each user.
 class ShopController extends ChangeNotifier {
-  ShopController(this._auth) {
+  ShopController(this._auth, this._appDb) {
     _auth.addListener(_onAuthChanged);
   }
 
-  static const _prefix = 'shop_data_';
-
   final AuthController _auth;
+  final AppDatabase _appDb;
   String? _userId;
 
   // Loads and saves run one after another so they can never overlap.
@@ -61,6 +60,7 @@ class ShopController extends ChangeNotifier {
 
   final List<CartLine> _cart = [];
   final List<Product> _wishlist = [];
+  final List<Order> _orders = []; // newest first
 
   // Checkout choices (indexes into addresses / deliveryOptions / savedCards).
   int addressIndex = 0;
@@ -71,6 +71,7 @@ class ShopController extends ChangeNotifier {
 
   List<CartLine> get cart => List.unmodifiable(_cart);
   List<Product> get wishlist => List.unmodifiable(_wishlist);
+  List<Order> get orders => List.unmodifiable(_orders);
 
   /// Total number of bottles (a line with quantity 2 counts as 2).
   int get itemCount => _cart.fold(0, (sum, line) => sum + line.quantity);
@@ -110,6 +111,72 @@ class ShopController extends ChangeNotifier {
     _changed();
   }
 
+  /// Turns the cart into an order using the address, delivery option and card
+  /// chosen in checkout, saves it, and empties the cart.
+  Future<Order> placeOrder() {
+    final userId = _userId;
+    if (userId == null || _cart.isEmpty) throw StateError('Nothing to order');
+    final lines = List.of(_cart);
+    final address = addresses[addressIndex];
+    final delivery = deliveryOptions[deliveryIndex];
+    final payment = savedCards[cardIndex].title;
+    final subtotal = this.subtotal;
+    final shipping = this.shipping;
+    final placedAt = DateTime.now();
+    final result = Completer<Order>();
+
+    _enqueue(() async {
+      try {
+        final db = await _appDb.database;
+        final orderId = await db.transaction((txn) async {
+          final id = await txn.insert('orders', {
+            'user_id': userId,
+            'placed_at': placedAt.millisecondsSinceEpoch,
+            'address_name': address.name,
+            'address_line': address.line,
+            'address_label': address.label,
+            'delivery_title': delivery.$1,
+            'eta_days': delivery.$5,
+            'payment_title': payment,
+            'subtotal': subtotal,
+            'shipping': shipping,
+          });
+          for (var i = 0; i < lines.length; i++) {
+            await txn.insert('order_items', {
+              'order_id': id,
+              'product_key': productKey(lines[i].product),
+              'quantity': lines[i].quantity,
+              'unit_price': lines[i].product.price,
+              'position': i,
+            });
+          }
+          await txn.delete('cart_items', where: 'user_id = ?', whereArgs: [userId]);
+          return id;
+        });
+        final order = Order(
+          id: orderId,
+          placedAt: placedAt,
+          items: [for (final line in lines) OrderItem(line.product, line.quantity, line.product.price)],
+          address: address,
+          deliveryTitle: delivery.$1,
+          etaDays: delivery.$5,
+          paymentTitle: payment,
+          subtotal: subtotal,
+          shipping: shipping,
+        );
+        if (_userId == userId) {
+          _orders.insert(0, order);
+          _cart.clear();
+          notifyListeners();
+        }
+        result.complete(order);
+      } catch (error, stack) {
+        result.completeError(error, stack);
+      }
+    });
+    return result.future;
+  }
+
   /// Call once at startup, after `authController.init()`, to load the saved data.
   Future<void> init() {
     _onAuthChanged();
@@ -124,45 +191,100 @@ class ShopController extends ChangeNotifier {
     _userId = id;
     _cart.clear();
     _wishlist.clear();
+    _orders.clear();
     addressIndex = deliveryIndex = cardIndex = 0;
     notifyListeners();
     if (id != null) _enqueue(() => _read(id));
   }
 
   void _enqueue(Future<void> Function() job) {
-    _pending = _pending.then((_) => job());
+    // A failed job is logged instead of blocking every job after it.
+    _pending = _pending.then((_) => job()).catchError((Object error) {
+      debugPrint('ShopController database error: $error');
+    });
   }
 
   void _changed() {
     notifyListeners();
     final id = _userId;
     if (id == null) return;
-    final json = jsonEncode({
-      'cart': [
-        for (final line in _cart) {'key': productKey(line.product), 'qty': line.quantity},
-      ],
-      'wishlist': [for (final product in _wishlist) productKey(product)],
-    });
-    _enqueue(() async {
-      await (await SharedPreferences.getInstance()).setString('$_prefix$id', json);
+    // Copy now: the lists may change again before the save runs.
+    final cart = [for (final line in _cart) (productKey(line.product), line.quantity)];
+    final wishlist = [for (final product in _wishlist) productKey(product)];
+    _enqueue(() => _write(id, cart, wishlist));
+  }
+
+  Future<void> _write(String id, List<(String, int)> cart, List<String> wishlist) async {
+    final db = await _appDb.database;
+    // Small lists: replace the user's rows inside one transaction.
+    await db.transaction((txn) async {
+      await txn.delete('cart_items', where: 'user_id = ?', whereArgs: [id]);
+      await txn.delete('wishlist', where: 'user_id = ?', whereArgs: [id]);
+      for (var i = 0; i < cart.length; i++) {
+        await txn.insert('cart_items', {
+          'user_id': id,
+          'product_key': cart[i].$1,
+          'quantity': cart[i].$2,
+          'position': i,
+        });
+      }
+      for (var i = 0; i < wishlist.length; i++) {
+        await txn.insert('wishlist', {'user_id': id, 'product_key': wishlist[i], 'position': i});
+      }
     });
   }
 
   Future<void> _read(String id) async {
-    final raw = (await SharedPreferences.getInstance()).getString('$_prefix$id');
-    if (raw == null || _userId != id) return; // nothing saved, or the user already changed
-    final data = jsonDecode(raw) as Map<String, dynamic>;
+    final db = await _appDb.database;
+    final cartRows = await db.query('cart_items', where: 'user_id = ?', whereArgs: [id], orderBy: 'position');
+    final wishRows = await db.query('wishlist', where: 'user_id = ?', whereArgs: [id], orderBy: 'position');
+    final orderRows = await db.query('orders', where: 'user_id = ?', whereArgs: [id], orderBy: 'placed_at DESC, id DESC');
+    final itemRows = await db.rawQuery(
+      'SELECT * FROM order_items WHERE order_id IN (SELECT id FROM orders WHERE user_id = ?) ORDER BY position',
+      [id],
+    );
+    if (_userId != id) return; // the user changed while we were reading
     _cart.clear();
-    for (final item in data['cart'] as List) {
-      final product = _productFromKey(item['key'] as String);
-      if (product != null) _cart.add(CartLine(product, item['qty'] as int));
+    for (final row in cartRows) {
+      final product = _productFromKey(row['product_key'] as String);
+      if (product != null) _cart.add(CartLine(product, row['quantity'] as int));
     }
     _wishlist
       ..clear()
-      ..addAll((data['wishlist'] as List).map((key) => _productFromKey(key as String)).whereType<Product>());
+      ..addAll(wishRows.map((row) => _productFromKey(row['product_key'] as String)).whereType<Product>());
+    _orders
+      ..clear()
+      ..addAll([
+        for (final row in orderRows) _orderFromRows(row, itemRows.where((item) => item['order_id'] == row['id'])),
+      ]);
     notifyListeners();
+  }
+
+  Order _orderFromRows(Map<String, Object?> row, Iterable<Map<String, Object?>> itemRows) {
+    final items = <OrderItem>[];
+    for (final item in itemRows) {
+      final product = _productFromKey(item['product_key'] as String);
+      if (product != null) {
+        items.add(OrderItem(product, item['quantity'] as int, (item['unit_price'] as num).toDouble()));
+      }
+    }
+    return Order(
+      id: row['id'] as int,
+      placedAt: DateTime.fromMillisecondsSinceEpoch(row['placed_at'] as int),
+      items: items,
+      address: Address(
+        name: row['address_name'] as String,
+        line: row['address_line'] as String,
+        label: row['address_label'] as String,
+      ),
+      deliveryTitle: row['delivery_title'] as String,
+      etaDays: row['eta_days'] as int,
+      paymentTitle: row['payment_title'] as String,
+      subtotal: (row['subtotal'] as num).toDouble(),
+      shipping: (row['shipping'] as num).toDouble(),
+    );
   }
 }
 
 /// The one app-wide instance.
-final shopController = ShopController(authController);
+final shopController = ShopController(authController, appDatabase);
