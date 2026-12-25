@@ -211,3 +211,24 @@ class _PeriodicRebuildState extends State<PeriodicRebuild> {
   @override
   Widget build(BuildContext context) => widget.builder(context);
 }
+
+/// Small coloured text button, used for Edit / Delete / Set as default.
+class TextAction extends StatelessWidget {
+  const TextAction(this.label, {super.key, required this.onTap, this.color});
+
+  final String label;
+  final VoidCallback onTap;
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 4),
+        child: Text(label, style: AppText.sans(13, color: color ?? AppColors.primary, weight: FontWeight.w600)),
+      ),
+    );
+  }
+}

@@ -13,16 +13,28 @@ void main() {
   late AppDatabase db;
   late AuthController auth;
   late ShopController shop;
+  late WalletController wallet;
 
   setUp(() async {
     db = AppDatabase(path: inMemoryDatabasePath); // a fresh empty database per test
     auth = AuthController(LocalAuthRepository(db));
     shop = ShopController(auth, db);
+    wallet = WalletController(auth, db);
     await auth.signUp(name: 'Ahmed', email: 'a@mail.com', password: 'secret1');
     await shop.ready;
+    await wallet.ready;
+    await addAddressAndCard();
   });
 
   tearDown(() => db.close());
+
+  // Checkout needs an address and a card, so every test user gets one.
+  Future<void> addAddressAndCard() async {
+    await wallet.saveAddress(name: 'Ahmed', line: '14 Al Haram Street, Giza', label: 'Home');
+    await wallet.addCard(holder: 'Ahmed', number: '4242 4242 4242 4242', expMonth: 9, expYear: 2030);
+  }
+
+  Future<Order> place() => shop.placeOrder(address: wallet.selectedAddress!, card: wallet.selectedCard!);
 
   test('adding the same product twice increases its quantity', () {
     shop.addToCart(oudWood, 2);
@@ -83,7 +95,7 @@ void main() {
       shop.addToCart(oudWood, 2);
       shop.addToCart(aventus);
       shop.deliveryIndex = 1; // express delivery costs 10
-      return shop.placeOrder();
+      return place();
     }
 
     test('placing an order saves it and empties the cart', () async {
@@ -100,7 +112,7 @@ void main() {
     test('orders come back after a restart, newest first', () async {
       await placeSample();
       shop.addToCart(hawasIce);
-      final second = await shop.placeOrder();
+      final second = await place();
       await shop.ready;
 
       final auth2 = AuthController(LocalAuthRepository(db));
@@ -109,7 +121,7 @@ void main() {
       await shop2.init();
       expect(shop2.orders.map((o) => o.id), [second.id, second.id - 1]);
       expect(shop2.orders.first.items.single.product, hawasIce);
-      expect(shop2.orders.last.address.line, addresses[0].line);
+      expect(shop2.orders.last.address.line, '14 Al Haram Street, Giza');
       expect(shop2.cart, isEmpty);
     });
 
@@ -119,14 +131,16 @@ void main() {
       expect(shop.orders, isEmpty);
       await auth.signUp(name: 'Sara', email: 's@mail.com', password: 'secret1');
       await shop.ready;
+      await wallet.ready;
       expect(shop.orders, isEmpty);
+      await addAddressAndCard(); // Sara has her own wallet
       shop.addToCart(aventus);
-      final order = await shop.placeOrder();
+      final order = await place();
       expect(order.number, 'BB-1002'); // numbers keep counting across users
     });
 
     test('placing an empty cart is an error', () {
-      expect(() => shop.placeOrder(), throwsStateError);
+      expect(() => place(), throwsStateError);
     });
 
     test('status and history advance with time', () async {

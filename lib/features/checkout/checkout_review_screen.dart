@@ -14,9 +14,12 @@ class _CheckoutReviewScreenState extends State<CheckoutReviewScreen> {
   bool _placing = false;
 
   Future<void> _placeOrder() async {
+    final address = walletController.selectedAddress;
+    final card = walletController.selectedCard;
+    if (address == null || card == null) return;
     setState(() => _placing = true);
     try {
-      final order = await shopController.placeOrder();
+      final order = await shopController.placeOrder(address: address, card: card);
       if (!mounted) return;
       Navigator.pushNamedAndRemoveUntil(
         context,
@@ -34,15 +37,15 @@ class _CheckoutReviewScreenState extends State<CheckoutReviewScreen> {
   @override
   Widget build(BuildContext context) {
     final lines = shopController.cart;
-    final address = addresses[shopController.addressIndex];
+    final address = walletController.selectedAddress;
     final delivery = deliveryOptions[shopController.deliveryIndex];
-    final card = savedCards[shopController.cardIndex];
+    final card = walletController.selectedCard;
     final totals = OrderTotals(shopController.subtotal, shipping: shopController.shipping);
     return PageScaffold(
       title: 'Review Order',
       bottom: PrimaryButton(
         label: _placing ? 'Placing order...' : 'Place Order ${money(totals.total)}',
-        onPressed: lines.isEmpty || _placing ? null : _placeOrder,
+        onPressed: lines.isEmpty || address == null || card == null || _placing ? null : _placeOrder,
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
@@ -65,11 +68,11 @@ class _CheckoutReviewScreenState extends State<CheckoutReviewScreen> {
           SurfaceCard(
             child: Column(
               children: [
-                _InfoRow(label: 'Ship to', value: address.line),
+                _InfoRow(label: 'Ship to', value: address?.line ?? 'Not selected'),
                 const Padding(padding: EdgeInsets.symmetric(vertical: 12), child: Divider()),
                 _InfoRow(label: 'Delivery', value: '${delivery.$1} · ${delivery.$3} · ${delivery.$2}'),
                 const Padding(padding: EdgeInsets.symmetric(vertical: 12), child: Divider()),
-                _InfoRow(label: 'Payment', value: card.title),
+                _InfoRow(label: 'Payment', value: card?.title ?? 'Not selected'),
               ],
             ),
           ),

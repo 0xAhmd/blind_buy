@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../theme/app_colors.dart';
 import '../theme/app_text.dart';
@@ -13,6 +14,7 @@ class AppTextField extends StatelessWidget {
     this.obscure = false,
     this.keyboardType,
     this.controller,
+    this.inputFormatters,
   });
 
   final String hint;
@@ -21,6 +23,7 @@ class AppTextField extends StatelessWidget {
   final bool obscure;
   final TextInputType? keyboardType;
   final TextEditingController? controller;
+  final List<TextInputFormatter>? inputFormatters;
 
   static OutlineInputBorder _border(Color color) => OutlineInputBorder(
         borderRadius: BorderRadius.circular(16),
@@ -33,6 +36,7 @@ class AppTextField extends StatelessWidget {
       controller: controller,
       obscureText: obscure,
       keyboardType: keyboardType,
+      inputFormatters: inputFormatters,
       cursorColor: AppColors.primary,
       style: AppText.sans(14),
       decoration: InputDecoration(

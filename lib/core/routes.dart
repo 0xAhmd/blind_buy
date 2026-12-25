@@ -28,4 +28,8 @@ class Routes {
   static const wishlist = '/wishlist';
   static const settings = '/settings';
   static const learn = '/learn';
+  static const addresses = '/addresses';
+  static const addressForm = '/addresses/form'; // optional argument: Address to edit
+  static const cards = '/cards';
+  static const cardForm = '/cards/form';
 }

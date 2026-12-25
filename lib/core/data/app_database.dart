@@ -10,7 +10,7 @@ class AppDatabase {
 
   final String? path;
 
-  static const _version = 2;
+  static const _version = 3;
 
   Future<Database>? _opening;
 
@@ -82,6 +82,29 @@ class AppDatabase {
           unit_price REAL NOT NULL,
           position INTEGER NOT NULL,
           PRIMARY KEY (order_id, product_key)
+        )''');
+    }
+    if (from < 3) {
+      await db.execute('''
+        CREATE TABLE addresses (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+          label TEXT NOT NULL,
+          name TEXT NOT NULL,
+          line TEXT NOT NULL,
+          is_default INTEGER NOT NULL DEFAULT 0
+        )''');
+      // Only the last 4 digits are kept. The full number and the CVV are never stored.
+      await db.execute('''
+        CREATE TABLE cards (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+          holder TEXT NOT NULL,
+          brand TEXT NOT NULL,
+          last4 TEXT NOT NULL,
+          exp_month INTEGER NOT NULL,
+          exp_year INTEGER NOT NULL,
+          is_default INTEGER NOT NULL DEFAULT 0
         )''');
     }
   }

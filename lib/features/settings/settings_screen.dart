@@ -42,28 +42,36 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ],
           ),
           const SizedBox(height: 16),
-          _Section(
-            title: 'Account',
-            tiles: [
-              SettingsTile(icon: Icons.password_rounded, label: 'Change Password', onTap: () => _soon('Change password')),
-              SettingsTile(
-                icon: Icons.local_shipping_outlined,
-                label: 'Order History',
-                onTap: () => Navigator.pushNamed(context, Routes.orders),
-              ),
-              SettingsTile(
-                icon: Icons.location_on_outlined,
-                label: 'Saved addresses',
-                value: '${addresses.length} saved addresses',
-                onTap: () => _soon('Saved addresses'),
-              ),
-              SettingsTile(
-                icon: Icons.credit_card,
-                label: 'Payment Methods',
-                value: '•••• 2345',
-                onTap: () => _soon('Payment methods'),
-              ),
-            ],
+          // Rebuilds so the counts stay right after adding or deleting.
+          ListenableBuilder(
+            listenable: walletController,
+            builder: (context, _) {
+              final addressCount = walletController.addresses.length;
+              final card = walletController.defaultCard;
+              return _Section(
+                title: 'Account',
+                tiles: [
+                  SettingsTile(icon: Icons.password_rounded, label: 'Change Password', onTap: () => _soon('Change password')),
+                  SettingsTile(
+                    icon: Icons.local_shipping_outlined,
+                    label: 'Order History',
+                    onTap: () => Navigator.pushNamed(context, Routes.orders),
+                  ),
+                  SettingsTile(
+                    icon: Icons.location_on_outlined,
+                    label: 'Saved addresses',
+                    value: '$addressCount saved ${addressCount == 1 ? 'address' : 'addresses'}',
+                    onTap: () => Navigator.pushNamed(context, Routes.addresses),
+                  ),
+                  SettingsTile(
+                    icon: Icons.credit_card,
+                    label: 'Payment Methods',
+                    value: card == null ? 'None saved' : '•••• ${card.last4}',
+                    onTap: () => Navigator.pushNamed(context, Routes.cards),
+                  ),
+                ],
+              );
+            },
           ),
           const SizedBox(height: 16),
           _Section(

@@ -23,6 +23,10 @@ import 'features/product/product_screen.dart';
 import 'features/settings/settings_screen.dart';
 import 'features/shell/main_shell.dart';
 import 'features/shop/shop_screen.dart';
+import 'features/wallet/address_form_screen.dart';
+import 'features/wallet/addresses_screen.dart';
+import 'features/wallet/card_form_screen.dart';
+import 'features/wallet/cards_screen.dart';
 import 'features/wishlist/wishlist_screen.dart';
 
 class BlindBuyApp extends StatelessWidget {
@@ -59,6 +63,10 @@ class BlindBuyApp extends StatelessWidget {
         Routes.notifications: (_) => const NotificationsScreen(),
         Routes.settings: (_) => const SettingsScreen(),
         Routes.learn: (_) => const LearnScreen(),
+        Routes.addresses: (_) => const AddressesScreen(),
+        Routes.addressForm: (_) => const AddressFormScreen(),
+        Routes.cards: (_) => const CardsScreen(),
+        Routes.cardForm: (_) => const CardFormScreen(),
       },
     );
   }

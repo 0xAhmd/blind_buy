@@ -62,10 +62,9 @@ class ShopController extends ChangeNotifier {
   final List<Product> _wishlist = [];
   final List<Order> _orders = []; // newest first
 
-  // Checkout choices (indexes into addresses / deliveryOptions / savedCards).
-  int addressIndex = 0;
+  // Delivery choice for checkout (index into deliveryOptions).
+  // The address and card choices live in WalletController.
   int deliveryIndex = 0;
-  int cardIndex = 0;
 
   // ---- reading ------------------------------------------------------------
 
@@ -111,15 +110,14 @@ class ShopController extends ChangeNotifier {
     _changed();
   }
 
-  /// Turns the cart into an order using the address, delivery option and card
-  /// chosen in checkout, saves it, and empties the cart.
-  Future<Order> placeOrder() {
+  /// Turns the cart into an order using the given address and card plus the
+  /// delivery option chosen in checkout, saves it, and empties the cart.
+  Future<Order> placeOrder({required Address address, required SavedCard card}) {
     final userId = _userId;
     if (userId == null || _cart.isEmpty) throw StateError('Nothing to order');
     final lines = List.of(_cart);
-    final address = addresses[addressIndex];
     final delivery = deliveryOptions[deliveryIndex];
-    final payment = savedCards[cardIndex].title;
+    final payment = card.title;
     final subtotal = this.subtotal;
     final shipping = this.shipping;
     final placedAt = DateTime.now();
@@ -192,7 +190,7 @@ class ShopController extends ChangeNotifier {
     _cart.clear();
     _wishlist.clear();
     _orders.clear();
-    addressIndex = deliveryIndex = cardIndex = 0;
+    deliveryIndex = 0;
     notifyListeners();
     if (id != null) _enqueue(() => _read(id));
   }

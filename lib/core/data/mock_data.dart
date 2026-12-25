@@ -112,20 +112,3 @@ const deliveryOptions = [
   ('Express Delivery', 'Next business day', '+\$10', 10.0, 1),
 ];
 
-const addresses = [
-  Address(
-    name: 'Gojo Satoru',
-    line: '14 Al Haram Street, Apt 6B Giza, Cairo Governorate, 12511 Egypt',
-    label: 'Home',
-  ),
-  Address(
-    name: 'Gojo Satoru',
-    line: 'Smart Village, Bldg B2 6th of October City, 12577 Egypt',
-    label: 'Work',
-  ),
-];
-
-const savedCards = [
-  SavedCard(title: 'Visa ending in 2345', expiry: 'Expires 09/27', isDefault: true),
-  SavedCard(title: 'Mastercard ending in 2034', expiry: 'Expires 03/30'),
-];
