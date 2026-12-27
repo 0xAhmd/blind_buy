@@ -12,15 +12,24 @@ import 'features/checkout/checkout_address_screen.dart';
 import 'features/checkout/checkout_payment_screen.dart';
 import 'features/checkout/checkout_review_screen.dart';
 import 'features/checkout/order_confirmed_screen.dart';
+import 'features/home/mood_screen.dart';
+import 'features/learn/article_screen.dart';
 import 'features/learn/learn_screen.dart';
 import 'features/notifications/notifications_screen.dart';
 import 'features/onboarding/onboarding_screen.dart';
 import 'features/onboarding/splash_screen.dart';
+import 'features/orders/map_screen.dart';
 import 'features/orders/orders_screen.dart';
 import 'features/orders/track_order_screen.dart';
 import 'features/product/brand_screen.dart';
 import 'features/product/product_screen.dart';
+import 'features/settings/change_password_screen.dart';
+import 'features/settings/delete_account_screen.dart';
+import 'features/settings/edit_profile_screen.dart';
+import 'features/settings/help_screen.dart';
+import 'features/settings/privacy_screen.dart';
 import 'features/settings/settings_screen.dart';
+import 'features/settings/terms_screen.dart';
 import 'features/shell/main_shell.dart';
 import 'features/shop/shop_screen.dart';
 import 'features/wallet/address_form_screen.dart';
@@ -67,6 +76,15 @@ class BlindBuyApp extends StatelessWidget {
         Routes.addressForm: (_) => const AddressFormScreen(),
         Routes.cards: (_) => const CardsScreen(),
         Routes.cardForm: (_) => const CardFormScreen(),
+        Routes.editProfile: (_) => const EditProfileScreen(),
+        Routes.changePassword: (_) => const ChangePasswordScreen(),
+        Routes.deleteAccount: (_) => const DeleteAccountScreen(),
+        Routes.privacy: (_) => const PrivacyScreen(),
+        Routes.terms: (_) => const TermsScreen(),
+        Routes.help: (_) => const HelpScreen(),
+        Routes.article: (_) => const ArticleScreen(),
+        Routes.mood: (_) => const MoodScreen(),
+        Routes.map: (_) => const MapScreen(),
       },
     );
   }

@@ -2,6 +2,9 @@
 class AppAssets {
   AppAssets._();
 
+  // Map picture used on Track Package (a stand-in for a real map)
+  static const map = 'assets/map_placeholder.png';
+
   // Onboarding backgrounds
   static const onboarding1 = 'assets/onboarding1.png';
   static const onboarding2 = 'assets/onboarding2.png';

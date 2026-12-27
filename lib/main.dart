@@ -8,5 +8,6 @@ Future<void> main() async {
   await authController.init(); // restore the last signed-in user
   await shopController.init(); // then that user's saved cart and wishlist
   await walletController.init(); // and saved addresses and cards
+  await settingsController.init(); // and the app settings
   runApp(const BlindBuyApp());
 }

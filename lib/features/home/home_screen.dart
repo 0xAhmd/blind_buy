@@ -187,6 +187,7 @@ class _MoodColumn extends StatelessWidget {
             child: GlassCard(
               height: mood.height,
               padding: const EdgeInsets.all(12),
+              onTap: () => Navigator.pushNamed(context, Routes.mood, arguments: mood.label),
               child: Column(
                 children: [
                   Expanded(

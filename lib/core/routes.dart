@@ -32,4 +32,13 @@ class Routes {
   static const addressForm = '/addresses/form'; // optional argument: Address to edit
   static const cards = '/cards';
   static const cardForm = '/cards/form';
+  static const editProfile = '/profile/edit';
+  static const changePassword = '/settings/password';
+  static const deleteAccount = '/settings/delete-account';
+  static const privacy = '/settings/privacy';
+  static const terms = '/settings/terms';
+  static const help = '/settings/help';
+  static const article = '/learn/article'; // argument: Article
+  static const mood = '/mood'; // argument: mood name (String)
+  static const map = '/map'; // argument: Order
 }

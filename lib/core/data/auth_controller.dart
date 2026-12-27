@@ -31,6 +31,27 @@ class AuthController extends ChangeNotifier {
     notifyListeners();
   }
 
+  String get _signedInId {
+    final user = _user;
+    if (user == null) throw const AuthException('Please sign in again');
+    return user.id;
+  }
+
+  Future<void> updateProfile({required String name, required String email}) async {
+    _user = await _repository.updateProfile(userId: _signedInId, name: name, email: email);
+    notifyListeners();
+  }
+
+  Future<void> changePassword({required String currentPassword, required String newPassword}) =>
+      _repository.changePassword(userId: _signedInId, currentPassword: currentPassword, newPassword: newPassword);
+
+  /// Deletes the account. Other controllers clear their data when the user becomes null.
+  Future<void> deleteAccount(String password) async {
+    await _repository.deleteAccount(userId: _signedInId, password: password);
+    _user = null;
+    notifyListeners();
+  }
+
   Future<void> signOut() async {
     await _repository.signOut();
     _user = null;

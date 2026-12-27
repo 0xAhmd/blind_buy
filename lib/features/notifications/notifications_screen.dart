@@ -34,7 +34,11 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       SectionTitle(group),
       const SizedBox(height: 16),
       for (var i = 0; i < items.length; i++) ...[
-        _NotificationRow(notification: items[i], unread: _unread.contains(items[i])),
+        _NotificationRow(
+          notification: items[i],
+          unread: _unread.contains(items[i]),
+          onTap: () => setState(() => _unread.remove(items[i])),
+        ),
         if (i < items.length - 1) const Divider(height: 32),
       ],
       const SizedBox(height: 32),
@@ -43,14 +47,17 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
 }
 
 class _NotificationRow extends StatelessWidget {
-  const _NotificationRow({required this.notification, required this.unread});
+  const _NotificationRow({required this.notification, required this.unread, required this.onTap});
 
   final AppNotification notification;
   final bool unread;
+  final VoidCallback onTap; // tapping a notification marks it as read
 
   @override
   Widget build(BuildContext context) {
-    return Row(
+    return InkWell(
+      onTap: onTap,
+      child: Row(
       children: [
         Icon(notification.icon, size: 24, color: AppColors.primary),
         const SizedBox(width: 16),
@@ -77,6 +84,7 @@ class _NotificationRow extends StatelessWidget {
           ),
         ),
       ],
+    ),
     );
   }
 }

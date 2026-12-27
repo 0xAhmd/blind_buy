@@ -24,7 +24,7 @@ class TrackOrderScreen extends StatelessWidget {
             const SizedBox(height: 4),
             const _TapHint(),
             const SizedBox(height: 16),
-            const _MapPlaceholder(),
+            _MapPlaceholder(order: order),
             const SizedBox(height: 24),
             const SectionTitle('Tracking History', serif: true),
             const SizedBox(height: 16),
@@ -114,23 +114,39 @@ class _TapHint extends StatelessWidget {
   Widget build(BuildContext context) => Text('Tap for more info', style: AppText.caption);
 }
 
-/// Stand-in for the map. Swap for a real map widget later.
+/// Map picture with the route. Tap it to open the full-screen map.
+/// It is a stand-in image; swap it for a real map widget later.
 class _MapPlaceholder extends StatelessWidget {
-  const _MapPlaceholder();
+  const _MapPlaceholder({required this.order});
+
+  final Order order;
 
   @override
   Widget build(BuildContext context) {
-    return GlassCard(
-      height: 220,
-      onTap: () => showSnack(context, 'Map coming soon'),
-      child: Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(Icons.map_outlined, size: 48, color: AppColors.primary),
-            const SizedBox(height: 8),
-            Text('Map preview', style: AppText.sans(14, color: AppColors.textSecondary)),
-          ],
+    return GestureDetector(
+      onTap: () => Navigator.pushNamed(context, Routes.map, arguments: order),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(24),
+        child: SizedBox(
+          height: 220,
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              Image.asset(AppAssets.map, fit: BoxFit.cover),
+              Positioned(
+                right: 12,
+                bottom: 12,
+                child: Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: const Color(0xD9111111),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: const Icon(Icons.open_in_full, size: 18),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

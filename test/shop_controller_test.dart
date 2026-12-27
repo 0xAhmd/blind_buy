@@ -156,4 +156,17 @@ void main() {
       expect(events.map((e) => e.title), ['Package Shipped', 'Order Confirmed', 'Order Placed']);
     });
   });
+
+  test('clear wishlist and clear orders', () async {
+    shop.toggleWish(aventus);
+    shop.clearWishlist();
+    expect(shop.wishlist, isEmpty);
+
+    shop.addToCart(oudWood);
+    await place();
+    expect(shop.orders.length, 1);
+    await shop.clearOrders();
+    expect(shop.orders, isEmpty);
+    expect(await (await db.database).query('order_items'), isEmpty); // items go with their order
+  });
 }

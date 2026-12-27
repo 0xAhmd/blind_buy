@@ -142,11 +142,17 @@ class AppNotification {
 }
 
 class Article {
-  const Article({required this.category, required this.title, this.readTime = '4 min read'});
+  const Article({
+    required this.category,
+    required this.title,
+    this.readTime = '4 min read',
+    this.body = const [],
+  });
 
   final String category;
   final String title;
   final String readTime;
+  final List<String> body; // paragraphs
 }
 
 class Address {

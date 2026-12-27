@@ -101,6 +101,30 @@ class ShopController extends ChangeNotifier {
     _changed();
   }
 
+  void clearWishlist() {
+    _wishlist.clear();
+    _changed();
+  }
+
+  /// Deletes every saved order of the signed-in user.
+  Future<void> clearOrders() {
+    final userId = _userId;
+    if (userId == null) return Future.value();
+    _orders.clear();
+    notifyListeners();
+    final done = Completer<void>();
+    _enqueue(() async {
+      try {
+        // Order items are deleted with their order (foreign key cascade).
+        await (await _appDb.database).delete('orders', where: 'user_id = ?', whereArgs: [userId]);
+        done.complete();
+      } catch (error, stack) {
+        done.completeError(error, stack);
+      }
+    });
+    return done.future;
+  }
+
   void toggleWish(Product product) {
     if (isWished(product)) {
       _wishlist.removeWhere((p) => productKey(p) == productKey(product));

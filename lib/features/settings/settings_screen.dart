@@ -12,9 +12,6 @@ class SettingsScreen extends StatefulWidget {
 class _SettingsScreenState extends State<SettingsScreen> {
   // Only the dark theme is designed, so this switch is visual for now.
   bool _darkMode = true;
-  bool _pushNotifications = true;
-
-  void _soon(String what) => showSnack(context, '$what coming soon');
 
   @override
   Widget build(BuildContext context) {
@@ -33,10 +30,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 label: 'Dark mode',
                 trailing: _switch(_darkMode, (v) => setState(() => _darkMode = v)),
               ),
-              SettingsTile(
-                icon: Icons.notifications_none_rounded,
-                label: 'Push Notifications',
-                trailing: _switch(_pushNotifications, (v) => setState(() => _pushNotifications = v)),
+              // Saved in the database, so the choice is still there next time.
+              ListenableBuilder(
+                listenable: settingsController,
+                builder: (context, _) => SettingsTile(
+                  icon: Icons.notifications_none_rounded,
+                  label: 'Push Notifications',
+                  trailing: _switch(settingsController.pushNotifications, settingsController.setPushNotifications),
+                ),
               ),
               const SettingsTile(icon: Icons.language, label: 'Language', value: 'English'),
             ],
@@ -51,7 +52,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               return _Section(
                 title: 'Account',
                 tiles: [
-                  SettingsTile(icon: Icons.password_rounded, label: 'Change Password', onTap: () => _soon('Change password')),
+                  SettingsTile(icon: Icons.password_rounded, label: 'Change Password', onTap: () => Navigator.pushNamed(context, Routes.changePassword)),
                   SettingsTile(
                     icon: Icons.local_shipping_outlined,
                     label: 'Order History',
@@ -77,9 +78,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
           _Section(
             title: 'Privacy & Legal',
             tiles: [
-              SettingsTile(icon: Icons.privacy_tip_outlined, label: 'Privacy Settings', onTap: () => _soon('Privacy settings')),
-              SettingsTile(icon: Icons.gavel_rounded, label: 'Terms of Service', onTap: () => _soon('Terms of service')),
-              SettingsTile(icon: Icons.help_outline, label: 'Help & FAQ', onTap: () => _soon('Help & FAQ')),
+              SettingsTile(icon: Icons.privacy_tip_outlined, label: 'Privacy Settings', onTap: () => Navigator.pushNamed(context, Routes.privacy)),
+              SettingsTile(icon: Icons.gavel_rounded, label: 'Terms of Service', onTap: () => Navigator.pushNamed(context, Routes.terms)),
+              SettingsTile(icon: Icons.help_outline, label: 'Help & FAQ', onTap: () => Navigator.pushNamed(context, Routes.help)),
             ],
           ),
           const SizedBox(height: 16),
@@ -98,7 +99,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   icon: Icons.delete_outline_rounded,
                   label: 'Delete Account',
                   destructive: true,
-                  onTap: () => _soon('Delete account'),
+                  onTap: () => Navigator.pushNamed(context, Routes.deleteAccount),
                 ),
               ],
             ),
@@ -118,22 +119,30 @@ class _ProfileCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SurfaceCard(
-      child: Row(
-        children: [
-          const UserAvatar(radius: 32),
-          const SizedBox(width: 16),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(authController.user?.name ?? 'Guest', style: AppText.serif(24, weight: FontWeight.w600)),
-                Text(authController.user?.handle ?? '', style: AppText.serif(14, color: AppColors.textSecondary)),
-              ],
+    // Rebuilds when the name changes in Edit Profile.
+    return ListenableBuilder(
+      listenable: authController,
+      builder: (context, _) => SurfaceCard(
+        child: Row(
+          children: [
+            const UserAvatar(radius: 32),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(authController.user?.name ?? 'Guest', style: AppText.serif(24, weight: FontWeight.w600)),
+                  Text(authController.user?.handle ?? '', style: AppText.serif(14, color: AppColors.textSecondary)),
+                ],
+              ),
             ),
-          ),
-          SquareIconButton(icon: Icons.edit, size: 36, onTap: () => showSnack(context, 'Edit profile coming soon')),
-        ],
+            SquareIconButton(
+              icon: Icons.edit,
+              size: 36,
+              onTap: () => Navigator.pushNamed(context, Routes.editProfile),
+            ),
+          ],
+        ),
       ),
     );
   }

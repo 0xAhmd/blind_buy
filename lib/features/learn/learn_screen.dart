@@ -35,7 +35,7 @@ class _ArticleCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return GlassCard(
       radius: 16,
-      onTap: () => showSnack(context, 'Article coming soon'),
+      onTap: () => Navigator.pushNamed(context, Routes.article, arguments: article),
       child: Row(
         children: [
           SizedBox(

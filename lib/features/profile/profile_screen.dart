@@ -46,21 +46,29 @@ class _ProfileHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: [
-        const UserAvatar(radius: 32),
-        const SizedBox(width: 16),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(authController.user?.name ?? 'Guest', style: AppText.serif(24, weight: FontWeight.w600)),
-              Text(authController.user?.handle ?? '', style: AppText.serif(14, color: AppColors.textSecondary)),
-            ],
+    // Rebuilds when the name changes in Edit Profile.
+    return ListenableBuilder(
+      listenable: authController,
+      builder: (context, _) => Row(
+        children: [
+          const UserAvatar(radius: 32),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(authController.user?.name ?? 'Guest', style: AppText.serif(24, weight: FontWeight.w600)),
+                Text(authController.user?.handle ?? '', style: AppText.serif(14, color: AppColors.textSecondary)),
+              ],
+            ),
           ),
-        ),
-        SquareIconButton(icon: Icons.edit, size: 36, onTap: () => showSnack(context, 'Edit profile')),
-      ],
+          SquareIconButton(
+            icon: Icons.edit,
+            size: 36,
+            onTap: () => Navigator.pushNamed(context, Routes.editProfile),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -191,13 +199,13 @@ class _SettingsList extends StatelessWidget {
           SettingsTile(
             icon: Icons.privacy_tip_outlined,
             label: 'Privacy',
-            onTap: () => Navigator.pushNamed(context, Routes.settings),
+            onTap: () => Navigator.pushNamed(context, Routes.privacy),
           ),
           const Divider(),
           SettingsTile(
             icon: Icons.help_outline,
             label: 'Help and FAQ',
-            onTap: () => Navigator.pushNamed(context, Routes.settings),
+            onTap: () => Navigator.pushNamed(context, Routes.help),
           ),
           const Divider(),
           SettingsTile(

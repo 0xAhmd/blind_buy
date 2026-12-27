@@ -1,16 +1,29 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import 'package:blind_buy/core/core.dart';
 
 class WishlistScreen extends StatelessWidget {
   const WishlistScreen({super.key});
 
+  /// Copies the wishlist as text, ready to paste into any chat or note.
+  Future<void> _copyList(BuildContext context) async {
+    final items = shopController.wishlist;
+    if (items.isEmpty) {
+      showSnack(context, 'Your wishlist is empty');
+      return;
+    }
+    final text = ['My Blind Buy wishlist', for (final p in items) '• ${p.brand} — ${p.name}'].join('\n');
+    await Clipboard.setData(ClipboardData(text: text));
+    if (context.mounted) showSnack(context, 'Wishlist copied. Paste it anywhere to share.');
+  }
+
   @override
   Widget build(BuildContext context) {
     return PageScaffold(
       title: 'Wishlist',
       trailing: GestureDetector(
-        onTap: () => showSnack(context, 'Share wishlist'),
+        onTap: () => _copyList(context),
         child: const Icon(Icons.ios_share, size: 24),
       ),
       body: ListenableBuilder(

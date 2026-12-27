@@ -36,6 +36,14 @@ abstract class AuthRepository {
   /// A real backend would email the code instead of returning it.
   Future<String> requestPasswordReset(String email);
 
+  /// Changes the name and email of the signed-in user.
+  Future<AppUser> updateProfile({required String userId, required String name, required String email});
+
+  Future<void> changePassword({required String userId, required String currentPassword, required String newPassword});
+
+  /// Deletes the account and everything saved for it (cart, wishlist, orders, addresses, cards).
+  Future<void> deleteAccount({required String userId, required String password});
+
   Future<void> verifyResetCode({required String email, required String code});
 
   Future<void> resetPassword({required String email, required String code, required String newPassword});
@@ -132,6 +140,64 @@ class LocalAuthRepository implements AuthRepository {
 
   @override
   Future<void> signOut() => _clearSession();
+
+  Future<Map<String, Object?>> _findById(String userId) async {
+    final rows = await (await _db).query('users', where: 'id = ?', whereArgs: [userId], limit: 1);
+    if (rows.isEmpty) throw const AuthException('Account not found');
+    return rows.first;
+  }
+
+  @override
+  Future<AppUser> updateProfile({required String userId, required String name, required String email}) async {
+    final db = await _db;
+    final taken = await db.query(
+      'users',
+      columns: ['id'],
+      where: 'email = ? AND id != ?',
+      whereArgs: [_normalize(email), userId],
+      limit: 1,
+    );
+    if (taken.isNotEmpty) throw const AuthException('An account with this email already exists');
+    await db.update(
+      'users',
+      {'name': name.trim(), 'email': _normalize(email)},
+      where: 'id = ?',
+      whereArgs: [userId],
+    );
+    return _toUser(await _findById(userId));
+  }
+
+  @override
+  Future<void> changePassword({
+    required String userId,
+    required String currentPassword,
+    required String newPassword,
+  }) async {
+    final user = await _findById(userId);
+    if (_hash(currentPassword, user['salt'] as String) != user['hash']) {
+      throw const AuthException('Current password is incorrect');
+    }
+    final salt = _newSalt();
+    await (await _db).update(
+      'users',
+      {'salt': salt, 'hash': _hash(newPassword, salt)},
+      where: 'id = ?',
+      whereArgs: [userId],
+    );
+  }
+
+  @override
+  Future<void> deleteAccount({required String userId, required String password}) async {
+    final user = await _findById(userId);
+    if (_hash(password, user['salt'] as String) != user['hash']) {
+      throw const AuthException('Incorrect password');
+    }
+    final db = await _db;
+    // Foreign keys are ON, so this also deletes the user's cart, wishlist, orders, addresses and cards.
+    await db.delete('users', where: 'id = ?', whereArgs: [userId]);
+    await db.delete('app_meta', where: 'key LIKE ?', whereArgs: ['pref_%_$userId']);
+    await _clearSession();
+  }
 
   @override
   Future<String> requestPasswordReset(String email) async {

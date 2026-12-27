@@ -67,4 +67,49 @@ void main() {
     final user = await repo.signIn(email: 'ahmed@mail.com', password: 'newpass1');
     expect(user.email, 'ahmed@mail.com');
   });
+
+  group('account management', () {
+    test('update profile changes name and email, and rejects an email already taken', () async {
+      final user = await register();
+      await repo.signUp(name: 'Sara', email: 's@mail.com', password: 'secret1');
+
+      final updated = await repo.updateProfile(userId: user.id, name: 'Ahmed H.', email: ' New@Mail.com ');
+      expect(updated.name, 'Ahmed H.');
+      expect(updated.email, 'new@mail.com');
+      expect((await repo.signIn(email: 'new@mail.com', password: 'secret1')).id, user.id);
+
+      expect(
+        repo.updateProfile(userId: user.id, name: 'Ahmed', email: 's@mail.com'),
+        throwsA(isA<AuthException>()),
+      );
+      // Saving your own email again is fine.
+      await repo.updateProfile(userId: user.id, name: 'Ahmed', email: 'new@mail.com');
+    });
+
+    test('change password needs the current password', () async {
+      final user = await register();
+      expect(
+        repo.changePassword(userId: user.id, currentPassword: 'wrong', newPassword: 'newpass1'),
+        throwsA(isA<AuthException>()),
+      );
+      await repo.changePassword(userId: user.id, currentPassword: 'secret1', newPassword: 'newpass1');
+      expect(repo.signIn(email: 'ahmed@mail.com', password: 'secret1'), throwsA(isA<AuthException>()));
+      expect((await repo.signIn(email: 'ahmed@mail.com', password: 'newpass1')).id, user.id);
+    });
+
+    test('delete account needs the password and removes the user and their data', () async {
+      final user = await register();
+      final database = await db.database;
+      await database.insert('cart_items', {'user_id': user.id, 'product_key': 'x', 'quantity': 1, 'position': 0});
+
+      expect(repo.deleteAccount(userId: user.id, password: 'wrong'), throwsA(isA<AuthException>()));
+      expect(await database.query('users'), isNotEmpty);
+
+      await repo.deleteAccount(userId: user.id, password: 'secret1');
+      expect(await database.query('users'), isEmpty);
+      expect(await database.query('cart_items'), isEmpty); // removed together with the user
+      expect(await repo.restoreSession(), isNull);
+      expect(repo.signIn(email: 'ahmed@mail.com', password: 'secret1'), throwsA(isA<AuthException>()));
+    });
+  });
 }

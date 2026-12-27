@@ -99,10 +99,53 @@ const notifications = [
 // ---- Learn ----------------------------------------------------------------
 
 const articles = [
-  Article(category: 'Featured Articles', title: 'Why Oud is the most expensive ingredient in perfumery', readTime: '6 min read'),
-  Article(category: 'Beginner', title: 'EDT vs EDP vs Parfum — What\'s the Difference?'),
-  Article(category: 'Buying Guide', title: 'The Blind Buy Bible: How to Buy Without Smelling', readTime: '8 min read'),
+  Article(
+    category: 'Featured Articles',
+    title: 'Why Oud is the most expensive ingredient in perfumery',
+    readTime: '6 min read',
+    body: [
+      'Oud, also called agarwood, is not a flower or a wood you can simply harvest. It comes from the Aquilaria tree, and it only becomes valuable after the tree is infected by a particular mould.',
+      'To protect itself, the tree fills its heartwood with a dark, resinous substance. That resin is what perfumers distil into oud oil. A healthy tree with no infection has almost none of it.',
+      'The process is slow and unpredictable. It can take decades for a tree to produce a meaningful amount of resin, and only a fraction of wild trees ever do. Over-harvesting has made wild agarwood rare, and its trade is now controlled in many countries.',
+      'Quality also varies a lot. Oil from old, wild resin smells deep, leathery and slightly sweet, while cheaper or synthetic oud tends to smell flat and smoky. That gap in quality is a big part of the gap in price.',
+      'This is why a small bottle of real oud fragrance can cost more than a larger bottle of almost anything else. When you shop for oud, look at how it is blended. It is often softened with rose, amber or vanilla, which makes the strong note easier to wear.',
+    ],
+  ),
+  Article(
+    category: 'Beginner',
+    title: "EDT vs EDP vs Parfum — What's the Difference?",
+    body: [
+      'The difference between Eau de Toilette, Eau de Parfum and Parfum is mainly how much fragrance oil is mixed into the alcohol. More oil means a stronger scent that usually lasts longer.',
+      'Eau de Toilette (EDT) usually contains about 5 to 15 percent fragrance oil. It feels lighter and fresher, which is why it suits warm weather and daytime. Expect a few hours of wear.',
+      'Eau de Parfum (EDP) usually contains about 15 to 20 percent. It sits closer to the skin, lasts longer, and is a good all-round choice.',
+      'Parfum, sometimes called extrait, is usually 20 to 30 percent or more. It is the richest and longest-lasting, and a small amount goes a long way.',
+      'These ranges are guidelines, not rules, because every brand sets its own. The same name in a different concentration can also smell different, not just stronger, since perfumers rebalance the notes. If you are buying blind, EDP is a safe middle ground.',
+    ],
+  ),
+  Article(
+    category: 'Buying Guide',
+    title: 'The Blind Buy Bible: How to Buy Without Smelling',
+    readTime: '8 min read',
+    body: [
+      'Buying a fragrance you have never smelled sounds risky, but a few habits make it much safer.',
+      'Start with the notes, not the name. Read the top, heart and base notes, and compare them with scents you already love. If you like woody and amber, a fragrance built on those will likely work for you.',
+      'Check the accords chart. It shows which note families dominate, so you can see at a glance whether something is fresh, sweet, smoky or spicy.',
+      'Choose the concentration for how you will wear it. EDT suits warm days and the office, while EDP or Parfum suit evenings and cooler weather.',
+      'Read opinions from people who share your taste, and pay attention to longevity and projection, since those vary the most between wearers.',
+      'Buy a small size first if you can, and always check the return policy. Wear it for a full day before you decide, because the scent changes as it settles on your skin.',
+    ],
+  ),
 ];
+
+/// Products shown when a mood is tapped on Home.
+const moodProducts = <String, List<Product>>{
+  'Woody': [oudWood, bleuDeChanel, hommeIntense, aventus],
+  'Aquatic': [hawasIce, pacificChill, hommeCologne, bleuDeChanel],
+  'Smoky': [aventus, godOfFire, oudWood],
+  'Aromatic': [sauvageElixir, hommeCologne, bleuDeChanel],
+  'Spicy': [sauvageElixir, godOfFire, hommeIntense],
+  'Gourmand': [leBeauNarcisse, missDior, pacificChill],
+};
 
 // ---- Checkout -------------------------------------------------------------
 

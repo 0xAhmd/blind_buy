@@ -4,6 +4,7 @@ export 'data/app_database.dart';
 export 'data/auth_controller.dart';
 export 'data/auth_repository.dart';
 export 'data/mock_data.dart';
+export 'data/settings_controller.dart';
 export 'data/shop_controller.dart';
 export 'data/wallet_controller.dart';
 export 'data/models.dart';

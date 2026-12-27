@@ -89,9 +89,12 @@ class _SignInScreenState extends State<SignInScreen> {
                     const Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        _SocialButton(child: Icon(Icons.camera_alt_outlined, color: Colors.pinkAccent)),
+                        _SocialButton(
+                          provider: 'Instagram',
+                          child: Icon(Icons.camera_alt_outlined, color: Colors.pinkAccent),
+                        ),
                         SizedBox(width: 8),
-                        _SocialButton(child: _GoogleG()),
+                        _SocialButton(provider: 'Google', child: _GoogleG()),
                       ],
                     ),
                   ],
@@ -146,20 +149,37 @@ class _SignInScreenState extends State<SignInScreen> {
 }
 
 class _SocialButton extends StatelessWidget {
-  const _SocialButton({required this.child});
+  const _SocialButton({required this.provider, required this.child});
 
+  final String provider;
   final Widget child;
+
+  void _explain(BuildContext context) {
+    showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text('$provider sign-in'),
+        content: const Text(
+          'Blind Buy keeps accounts on this device only, so sign-in with other services is not available. Please log in with your email and password.',
+        ),
+        actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text('OK'))],
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: 48,
-      height: 48,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.outline),
+    return GestureDetector(
+      onTap: () => _explain(context),
+      child: Container(
+        width: 48,
+        height: 48,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: AppColors.outline),
+        ),
+        child: Center(child: child),
       ),
-      child: Center(child: child),
     );
   }
 }
