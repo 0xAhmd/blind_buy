@@ -27,9 +27,9 @@ class _ProductScreenState extends State<ProductScreen> {
             image: _product.hero ?? _product.image,
             tint: _product.tint,
             trailing: SquareIconButton(
-              icon: shopController.isWished(_product) ? Icons.favorite : Icons.favorite_border,
+              icon: wishlistController.isWished(_product) ? Icons.favorite : Icons.favorite_border,
               size: 40,
-              onTap: () => setState(() => shopController.toggleWish(_product)),
+              onTap: () => setState(() => wishlistController.toggleWish(_product)),
             ),
           ),
           Padding(
@@ -195,7 +195,7 @@ class _ProductScreenState extends State<ProductScreen> {
             label: 'Add to Cart',
             height: 44,
             onPressed: () {
-              shopController.addToCart(_product, _quantity);
+              cartController.addToCart(_product, _quantity);
               showSnack(context, '${_product.name} × $_quantity added to cart');
             },
           ),

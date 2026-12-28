@@ -8,7 +8,7 @@ class WishlistScreen extends StatelessWidget {
 
   /// Copies the wishlist as text, ready to paste into any chat or note.
   Future<void> _copyList(BuildContext context) async {
-    final items = shopController.wishlist;
+    final items = wishlistController.wishlist;
     if (items.isEmpty) {
       showSnack(context, 'Your wishlist is empty');
       return;
@@ -27,9 +27,9 @@ class WishlistScreen extends StatelessWidget {
         child: const Icon(Icons.ios_share, size: 24),
       ),
       body: ListenableBuilder(
-        listenable: shopController,
+        listenable: wishlistController,
         builder: (context, _) {
-          final items = shopController.wishlist;
+          final items = wishlistController.wishlist;
           if (items.isEmpty) {
             return Center(
               child: Text(

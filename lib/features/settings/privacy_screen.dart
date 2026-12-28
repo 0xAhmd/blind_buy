@@ -14,7 +14,7 @@ class PrivacyScreen extends StatelessWidget {
       action: 'Clear',
     );
     if (ok && context.mounted) {
-      shopController.clearWishlist();
+      wishlistController.clearWishlist();
       showSnack(context, 'Wishlist cleared');
     }
   }
@@ -27,7 +27,7 @@ class PrivacyScreen extends StatelessWidget {
       action: 'Clear',
     );
     if (!ok || !context.mounted) return;
-    await shopController.clearOrders();
+    await ordersController.clearOrders();
     if (context.mounted) showSnack(context, 'Order history cleared');
   }
 
@@ -36,7 +36,7 @@ class PrivacyScreen extends StatelessWidget {
     return PageScaffold(
       title: 'Privacy',
       body: ListenableBuilder(
-        listenable: Listenable.merge([shopController, settingsController]),
+        listenable: Listenable.merge([wishlistController, ordersController, settingsController]),
         builder: (context, _) {
           return ListView(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
@@ -85,15 +85,15 @@ class PrivacyScreen extends StatelessWidget {
                     SettingsTile(
                       icon: Icons.favorite_border,
                       label: 'Clear wishlist',
-                      value: '${shopController.wishlist.length} saved',
-                      onTap: shopController.wishlist.isEmpty ? null : () => _clearWishlist(context),
+                      value: '${wishlistController.wishlist.length} saved',
+                      onTap: wishlistController.wishlist.isEmpty ? null : () => _clearWishlist(context),
                     ),
                     const Divider(height: 16),
                     SettingsTile(
                       icon: Icons.local_shipping_outlined,
                       label: 'Clear order history',
-                      value: '${shopController.orders.length} orders',
-                      onTap: shopController.orders.isEmpty ? null : () => _clearOrders(context),
+                      value: '${ordersController.orders.length} orders',
+                      onTap: ordersController.orders.isEmpty ? null : () => _clearOrders(context),
                     ),
                   ],
                 ),

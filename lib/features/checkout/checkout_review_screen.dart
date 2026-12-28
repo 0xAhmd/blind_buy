@@ -19,7 +19,7 @@ class _CheckoutReviewScreenState extends State<CheckoutReviewScreen> {
     if (address == null || card == null) return;
     setState(() => _placing = true);
     try {
-      final order = await shopController.placeOrder(address: address, card: card);
+      final order = await ordersController.placeOrder(address: address, card: card);
       if (!mounted) return;
       Navigator.pushNamedAndRemoveUntil(
         context,
@@ -36,11 +36,11 @@ class _CheckoutReviewScreenState extends State<CheckoutReviewScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final lines = shopController.cart;
+    final lines = cartController.cart;
     final address = walletController.selectedAddress;
-    final delivery = deliveryOptions[shopController.deliveryIndex];
+    final delivery = deliveryOptions[cartController.deliveryIndex];
     final card = walletController.selectedCard;
-    final totals = OrderTotals(shopController.subtotal, shipping: shopController.shipping);
+    final totals = OrderTotals(cartController.subtotal, shipping: cartController.shipping);
     return PageScaffold(
       title: 'Review Order',
       bottom: PrimaryButton(
@@ -52,7 +52,7 @@ class _CheckoutReviewScreenState extends State<CheckoutReviewScreen> {
         children: [
           const CheckoutStepper(current: 2),
           const SizedBox(height: 24),
-          SectionTitle('Items (${shopController.itemCount})'),
+          SectionTitle('Items (${cartController.itemCount})'),
           const SizedBox(height: 16),
           SurfaceCard(
             child: Column(
@@ -77,7 +77,7 @@ class _CheckoutReviewScreenState extends State<CheckoutReviewScreen> {
             ),
           ),
           const SizedBox(height: 16),
-          OrderSummaryCard(totals: totals, itemCount: shopController.itemCount),
+          OrderSummaryCard(totals: totals, itemCount: cartController.itemCount),
         ],
       ),
     );

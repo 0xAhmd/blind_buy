@@ -11,7 +11,7 @@ class CheckoutAddressScreen extends StatefulWidget {
 }
 
 class _CheckoutAddressScreenState extends State<CheckoutAddressScreen> {
-  int _delivery = shopController.deliveryIndex;
+  int _delivery = cartController.deliveryIndex;
 
   @override
   Widget build(BuildContext context) {
@@ -76,7 +76,7 @@ class _CheckoutAddressScreenState extends State<CheckoutAddressScreen> {
                   padding: const EdgeInsets.only(bottom: 12),
                   child: SelectableCard(
                     selected: _delivery == i,
-                    onTap: () => setState(() => shopController.deliveryIndex = _delivery = i),
+                    onTap: () => setState(() => cartController.deliveryIndex = _delivery = i),
                     child: Row(
                       children: [
                         Expanded(

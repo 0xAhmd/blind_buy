@@ -9,13 +9,13 @@ class CartScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     // Rebuilds whenever the shared cart changes (remove, clear, add elsewhere).
     return ListenableBuilder(
-      listenable: shopController,
+      listenable: cartController,
       builder: (context, _) {
-        final lines = shopController.cart;
-        final totals = OrderTotals(shopController.subtotal);
+        final lines = cartController.cart;
+        final totals = OrderTotals(cartController.subtotal);
         return PageScaffold(
           title: 'My Cart',
-          trailing: lines.isEmpty ? null : HeaderAction('Clear all', onTap: shopController.clearCart),
+          trailing: lines.isEmpty ? null : HeaderAction('Clear all', onTap: cartController.clearCart),
           bottom: lines.isEmpty
               ? null
               : PrimaryButton(
@@ -28,17 +28,17 @@ class CartScreen extends StatelessWidget {
               : ListView(
                   padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
                   children: [
-                    Text('${shopController.itemCount} Items', style: AppText.sectionTitle),
+                    Text('${cartController.itemCount} Items', style: AppText.sectionTitle),
                     const SizedBox(height: 16),
                     for (final line in lines)
                       Padding(
                         padding: const EdgeInsets.only(bottom: 16),
-                        child: _CartItem(line: line, onRemove: () => shopController.removeFromCart(line.product)),
+                        child: _CartItem(line: line, onRemove: () => cartController.removeFromCart(line.product)),
                       ),
                     const SizedBox(height: 8),
                     const SectionTitle('Order Summary'),
                     const SizedBox(height: 16),
-                    OrderSummaryCard(totals: totals, itemCount: shopController.itemCount),
+                    OrderSummaryCard(totals: totals, itemCount: cartController.itemCount),
                   ],
                 ),
         );

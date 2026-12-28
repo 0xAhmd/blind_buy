@@ -32,10 +32,10 @@ class _OrdersScreenState extends State<OrdersScreen> {
       ),
       // Rebuilds when an order is placed, and every few seconds as statuses advance.
       body: ListenableBuilder(
-        listenable: shopController,
+        listenable: ordersController,
         builder: (context, _) => PeriodicRebuild(
           builder: (context) {
-            final all = shopController.orders;
+            final all = ordersController.orders;
             final shown = all.where(_matches).toList();
             if (all.isEmpty) return const _Empty();
             if (shown.isEmpty) {

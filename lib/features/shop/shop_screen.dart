@@ -49,9 +49,9 @@ class _CartButton extends StatelessWidget {
         width: 40,
         height: 40,
         child: ListenableBuilder(
-          listenable: shopController,
+          listenable: cartController,
           builder: (context, _) {
-            final count = shopController.itemCount;
+            final count = cartController.itemCount;
             return Stack(
               clipBehavior: Clip.none,
               children: [
