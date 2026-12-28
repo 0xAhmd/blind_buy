@@ -1,26 +1,15 @@
-import 'package:flutter/foundation.dart';
 import 'package:sqflite/sqflite.dart';
 
 import '../utils/validators.dart';
 import 'app_database.dart';
 import 'auth_controller.dart';
 import 'models.dart';
+import 'user_data_controller.dart';
 
 /// The signed-in user's saved addresses and payment cards, plus which ones are
 /// selected in checkout. Saved in the local database, separately for each user.
-class WalletController extends ChangeNotifier {
-  WalletController(this._auth, this._appDb) {
-    _auth.addListener(_onAuthChanged);
-  }
-
-  final AuthController _auth;
-  final AppDatabase _appDb;
-  String? _userId;
-
-  Future<void> _loading = Future.value();
-
-  /// Completes when the latest load has finished.
-  Future<void> get ready => _loading;
+class WalletController extends UserDataController {
+  WalletController(super.auth, super.appDb);
 
   List<Address> _addresses = [];
   List<SavedCard> _cards = [];
@@ -60,7 +49,7 @@ class WalletController extends ChangeNotifier {
     bool makeDefault = false,
   }) async {
     final userId = _requireUser();
-    final db = await _appDb.database;
+    final db = await appDb.database;
     final savedId = await db.transaction((txn) async {
       final isFirst = await _count(txn, 'addresses', userId) == 0;
       final values = {'label': label, 'name': name.trim(), 'line': line.trim()};
@@ -75,25 +64,25 @@ class WalletController extends ChangeNotifier {
       return rowId;
     });
     if (id == null) _selectedAddressId = savedId; // a new address becomes the checkout choice
-    await _load(userId);
+    await loadData(userId);
     return _addresses.firstWhere((a) => a.id == savedId);
   }
 
   Future<void> setDefaultAddress(Address address) async {
     final userId = _requireUser();
-    final db = await _appDb.database;
+    final db = await appDb.database;
     await db.transaction((txn) => _setDefault(txn, 'addresses', userId, address.id!));
-    await _load(userId);
+    await loadData(userId);
   }
 
   Future<void> deleteAddress(Address address) async {
     final userId = _requireUser();
-    final db = await _appDb.database;
+    final db = await appDb.database;
     await db.transaction((txn) async {
       await txn.delete('addresses', where: 'id = ? AND user_id = ?', whereArgs: [address.id, userId]);
       await _ensureDefault(txn, 'addresses', userId);
     });
-    await _load(userId);
+    await loadData(userId);
   }
 
   // ---- cards --------------------------------------------------------------
@@ -108,7 +97,7 @@ class WalletController extends ChangeNotifier {
   }) async {
     final userId = _requireUser();
     final digits = cardDigits(number);
-    final db = await _appDb.database;
+    final db = await appDb.database;
     final savedId = await db.transaction((txn) async {
       final isFirst = await _count(txn, 'cards', userId) == 0;
       final rowId = await txn.insert('cards', {
@@ -124,62 +113,49 @@ class WalletController extends ChangeNotifier {
       return rowId;
     });
     _selectedCardId = savedId;
-    await _load(userId);
+    await loadData(userId);
     return _cards.firstWhere((c) => c.id == savedId);
   }
 
   Future<void> setDefaultCard(SavedCard card) async {
     final userId = _requireUser();
-    final db = await _appDb.database;
+    final db = await appDb.database;
     await db.transaction((txn) => _setDefault(txn, 'cards', userId, card.id!));
-    await _load(userId);
+    await loadData(userId);
   }
 
   Future<void> deleteCard(SavedCard card) async {
     final userId = _requireUser();
-    final db = await _appDb.database;
+    final db = await appDb.database;
     await db.transaction((txn) async {
       await txn.delete('cards', where: 'id = ? AND user_id = ?', whereArgs: [card.id, userId]);
       await _ensureDefault(txn, 'cards', userId);
     });
-    await _load(userId);
+    await loadData(userId);
   }
 
-  // ---- startup, loading and helpers ---------------------------------------
+  // ---- loading and helpers ------------------------------------------------
 
-  /// Call once at startup, after `authController.init()`.
-  Future<void> init() {
-    _onAuthChanged();
-    return _loading;
-  }
-
-  void _onAuthChanged() {
-    final id = _auth.user?.id;
-    if (id == _userId) return;
-    _userId = id;
+  @override
+  void clearData() {
     _addresses = [];
     _cards = [];
     _selectedAddressId = _selectedCardId = null;
-    notifyListeners();
-    if (id != null) {
-      _loading = _loading.then((_) => _load(id)).catchError((Object error) {
-        debugPrint('WalletController database error: $error');
-      });
-    }
   }
 
   String _requireUser() {
-    final id = _userId;
+    final id = userId;
     if (id == null) throw StateError('Sign in first');
     return id;
   }
 
-  Future<void> _load(String id) async {
-    final db = await _appDb.database;
+  @override
+  Future<void> loadData(String id) async {
+    final db = await appDb.database;
     // Default first, then in the order they were added.
     final addressRows = await db.query('addresses', where: 'user_id = ?', whereArgs: [id], orderBy: 'is_default DESC, id');
     final cardRows = await db.query('cards', where: 'user_id = ?', whereArgs: [id], orderBy: 'is_default DESC, id');
-    if (_userId != id) return; // the user changed while we were reading
+    if (userId != id) return; // the user changed while we were reading
     _addresses = [
       for (final row in addressRows)
         Address(
