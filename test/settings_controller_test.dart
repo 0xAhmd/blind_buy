@@ -16,7 +16,7 @@ void main() {
 
   setUp(() async {
     db = AppDatabase(path: inMemoryDatabasePath); // a fresh empty database per test
-    auth = AuthController(LocalAuthRepository(db));
+    auth = AuthController(AuthRepository(db));
     settings = SettingsController(auth, db);
     await auth.signUp(name: 'Ahmed', email: 'a@mail.com', password: 'secret1');
     await settings.ready;
@@ -32,7 +32,7 @@ void main() {
     settings.setPushNotifications(false);
     await settings.ready;
 
-    final auth2 = AuthController(LocalAuthRepository(db));
+    final auth2 = AuthController(AuthRepository(db));
     final settings2 = SettingsController(auth2, db);
     await auth2.init();
     await settings2.init();

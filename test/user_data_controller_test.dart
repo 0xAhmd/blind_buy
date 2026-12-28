@@ -30,7 +30,7 @@ void main() {
 
   setUp(() {
     db = AppDatabase(path: inMemoryDatabasePath);
-    auth = AuthController(LocalAuthRepository(db));
+    auth = AuthController(AuthRepository(db));
     spy = _SpyController(auth, db);
   });
 

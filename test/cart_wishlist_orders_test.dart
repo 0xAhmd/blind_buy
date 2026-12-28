@@ -28,7 +28,7 @@ void main() {
 
   setUp(() async {
     db = AppDatabase(path: inMemoryDatabasePath); // a fresh empty database per test
-    auth = AuthController(LocalAuthRepository(db));
+    auth = AuthController(AuthRepository(db));
     cart = CartController(auth, db);
     wishlist = WishlistController(auth, db);
     orders = OrdersController(auth, db, cart);
@@ -57,7 +57,7 @@ void main() {
 
   // "Restart the app": new controllers over the same database.
   Future<_RestartedApp> restart() async {
-    final auth2 = AuthController(LocalAuthRepository(db));
+    final auth2 = AuthController(AuthRepository(db));
     final cart2 = CartController(auth2, db);
     final wishlist2 = WishlistController(auth2, db);
     final orders2 = OrdersController(auth2, db, cart2);

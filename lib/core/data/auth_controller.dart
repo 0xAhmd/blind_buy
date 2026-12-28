@@ -68,5 +68,5 @@ class AuthController extends ChangeNotifier {
       _repository.resetPassword(email: email, code: code, newPassword: newPassword);
 }
 
-/// The one app-wide instance. To switch backend, change the repository here.
-final authController = AuthController(LocalAuthRepository(appDatabase));
+/// The one app-wide instance.
+final authController = AuthController(AuthRepository(appDatabase));

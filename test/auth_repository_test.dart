@@ -13,11 +13,11 @@ void main() {
   });
 
   late AppDatabase db;
-  late LocalAuthRepository repo;
+  late AuthRepository repo;
 
   setUp(() {
     db = AppDatabase(path: inMemoryDatabasePath); // a fresh empty database per test
-    repo = LocalAuthRepository(db);
+    repo = AuthRepository(db);
   });
 
   tearDown(() => db.close());

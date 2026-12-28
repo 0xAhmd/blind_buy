@@ -18,7 +18,7 @@ void main() {
 
   setUp(() async {
     db = AppDatabase(path: inMemoryDatabasePath); // a fresh empty database per test
-    auth = AuthController(LocalAuthRepository(db));
+    auth = AuthController(AuthRepository(db));
     wallet = WalletController(auth, db);
     await auth.signUp(name: 'Ahmed', email: 'a@mail.com', password: 'secret1');
     await wallet.ready;
@@ -106,7 +106,7 @@ void main() {
     await addAddress('14 Al Haram Street, Giza');
     await addCard('4242 4242 4242 4242');
 
-    final auth2 = AuthController(LocalAuthRepository(db));
+    final auth2 = AuthController(AuthRepository(db));
     final wallet2 = WalletController(auth2, db);
     await auth2.init(); // restores Ahmed's session
     await wallet2.init();

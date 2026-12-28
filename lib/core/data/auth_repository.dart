@@ -17,40 +17,9 @@ class AuthException implements Exception {
   String toString() => message;
 }
 
-/// Everything the app needs from an auth backend.
-/// [LocalAuthRepository] stores accounts in the local SQLite database. To use a real backend later
-/// (Supabase, Firebase...), write another class that implements this and swap it
-/// in `auth_controller.dart`. No screen has to change.
-abstract class AuthRepository {
-  /// The user saved from the last session, or null.
-  Future<AppUser?> restoreSession();
-
-  Future<AppUser> signUp({required String name, required String email, required String password});
-
-  /// With [remember] false the session ends when the app is closed.
-  Future<AppUser> signIn({required String email, required String password, bool remember = true});
-
-  Future<void> signOut();
-
-  /// Starts a password reset and returns the one-time code.
-  /// A real backend would email the code instead of returning it.
-  Future<String> requestPasswordReset(String email);
-
-  /// Changes the name and email of the signed-in user.
-  Future<AppUser> updateProfile({required String userId, required String name, required String email});
-
-  Future<void> changePassword({required String userId, required String currentPassword, required String newPassword});
-
-  /// Deletes the account and everything saved for it (cart, wishlist, orders, addresses, cards).
-  Future<void> deleteAccount({required String userId, required String password});
-
-  Future<void> verifyResetCode({required String email, required String code});
-
-  Future<void> resetPassword({required String email, required String code, required String newPassword});
-}
-
-class LocalAuthRepository implements AuthRepository {
-  LocalAuthRepository(this._appDb);
+/// Accounts and sign-in, saved in the local SQLite database.
+class AuthRepository {
+  AuthRepository(this._appDb);
 
   static const _sessionKey = 'session_user_id';
 
@@ -92,9 +61,9 @@ class LocalAuthRepository implements AuthRepository {
     await (await _db).delete('app_meta', where: 'key = ?', whereArgs: [_sessionKey]);
   }
 
-  // ---- AuthRepository -----------------------------------------------------
+  // ---- accounts -----------------------------------------------------------
 
-  @override
+  /// The user saved from the last session, or null.
   Future<AppUser?> restoreSession() async {
     final db = await _db;
     final meta = await db.query('app_meta', where: 'key = ?', whereArgs: [_sessionKey], limit: 1);
@@ -103,7 +72,6 @@ class LocalAuthRepository implements AuthRepository {
     return users.isEmpty ? null : _toUser(users.first);
   }
 
-  @override
   Future<AppUser> signUp({required String name, required String email, required String password}) async {
     final db = await _db;
     final existing = await db.query('users', columns: ['id'], where: 'email = ?', whereArgs: [_normalize(email)], limit: 1);
@@ -124,7 +92,7 @@ class LocalAuthRepository implements AuthRepository {
     return _toUser(user);
   }
 
-  @override
+  /// With [remember] false the session ends when the app is closed.
   Future<AppUser> signIn({required String email, required String password, bool remember = true}) async {
     final user = await _findByEmail(email);
     if (_hash(password, user['salt'] as String) != user['hash']) {
@@ -138,7 +106,6 @@ class LocalAuthRepository implements AuthRepository {
     return _toUser(user);
   }
 
-  @override
   Future<void> signOut() => _clearSession();
 
   Future<Map<String, Object?>> _findById(String userId) async {
@@ -147,7 +114,7 @@ class LocalAuthRepository implements AuthRepository {
     return rows.first;
   }
 
-  @override
+  /// Changes the name and email of the signed-in user.
   Future<AppUser> updateProfile({required String userId, required String name, required String email}) async {
     final db = await _db;
     final taken = await db.query(
@@ -167,7 +134,6 @@ class LocalAuthRepository implements AuthRepository {
     return _toUser(await _findById(userId));
   }
 
-  @override
   Future<void> changePassword({
     required String userId,
     required String currentPassword,
@@ -186,7 +152,7 @@ class LocalAuthRepository implements AuthRepository {
     );
   }
 
-  @override
+  /// Deletes the account and everything saved for it (cart, wishlist, orders, addresses, cards).
   Future<void> deleteAccount({required String userId, required String password}) async {
     final user = await _findById(userId);
     if (_hash(password, user['salt'] as String) != user['hash']) {
@@ -199,7 +165,8 @@ class LocalAuthRepository implements AuthRepository {
     await _clearSession();
   }
 
-  @override
+  /// Starts a password reset and returns the one-time code.
+  /// A real app would email the code instead of returning it.
   Future<String> requestPasswordReset(String email) async {
     await _findByEmail(email); // throws if there is no such account
     final code = (10000 + _random.nextInt(90000)).toString(); // 5 digits
@@ -207,14 +174,12 @@ class LocalAuthRepository implements AuthRepository {
     return code;
   }
 
-  @override
   Future<void> verifyResetCode({required String email, required String code}) async {
     if (_resetCodes[_normalize(email)] != code) {
       throw const AuthException('Invalid code');
     }
   }
 
-  @override
   Future<void> resetPassword({required String email, required String code, required String newPassword}) async {
     await verifyResetCode(email: email, code: code);
     final user = await _findByEmail(email);
