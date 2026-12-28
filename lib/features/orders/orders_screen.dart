@@ -40,7 +40,7 @@ class _OrdersScreenState extends State<OrdersScreen> {
             if (all.isEmpty) return const _Empty();
             if (shown.isEmpty) {
               return Center(
-                child: Text('No ${_labels[_filter]!.toLowerCase()} orders', style: AppText.sans(16, color: AppColors.textMuted)),
+                child: Text('No ${_labels[_filter]!.toLowerCase()} orders', style: AppText.sans(16, color: context.colors.textMuted)),
               );
             }
             return ListView.separated(
@@ -67,9 +67,9 @@ class _Empty extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.local_shipping_outlined, size: 56, color: AppColors.textMuted),
+            Icon(Icons.local_shipping_outlined, size: 56, color: context.colors.textMuted),
             const SizedBox(height: 16),
-            Text('No orders yet', style: AppText.sans(16, color: AppColors.textMuted)),
+            Text('No orders yet', style: AppText.sans(16, color: context.colors.textMuted)),
             const SizedBox(height: 24),
             PrimaryButton(label: 'Browse the shop', height: 44, onPressed: () => Navigator.pushNamed(context, Routes.shop)),
           ],
@@ -99,7 +99,7 @@ class _OrderCard extends StatelessWidget {
                   children: [
                     Text('Order #${order.number}', style: AppText.sans(14, weight: FontWeight.w600)),
                     const SizedBox(height: 4),
-                    Text(formatDate(order.placedAt), style: AppText.caption),
+                    Text(formatDate(order.placedAt), style: AppText.caption(context)),
                   ],
                 ),
               ),
@@ -151,7 +151,7 @@ class _ItemRow extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(product.brand, style: AppText.brand, maxLines: 1, overflow: TextOverflow.ellipsis),
+              Text(product.brand, style: AppText.brand(context), maxLines: 1, overflow: TextOverflow.ellipsis),
               const SizedBox(height: 2),
               Text(product.name, style: AppText.productName, maxLines: 1, overflow: TextOverflow.ellipsis),
               const SizedBox(height: 6),
@@ -159,7 +159,7 @@ class _ItemRow extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(product.priceLabel, style: AppText.price),
-                  Text('× ${item.quantity}', style: AppText.caption),
+                  Text('× ${item.quantity}', style: AppText.caption(context)),
                 ],
               ),
             ],

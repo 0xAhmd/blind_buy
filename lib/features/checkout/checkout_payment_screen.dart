@@ -43,7 +43,7 @@ class CheckoutPaymentScreen extends StatelessWidget {
                             children: [
                               Text(card.title, style: AppText.sans(14, weight: FontWeight.w600)),
                               const SizedBox(height: 4),
-                              Text(card.expiry, style: AppText.caption),
+                              Text(card.expiry, style: AppText.caption(context)),
                             ],
                           ),
                         ),
@@ -94,7 +94,7 @@ class _CreditCard extends StatelessWidget {
         ),
       ),
       child: card == null
-          ? Center(child: Text('Add a card to pay', style: AppText.sans(16, weight: FontWeight.w500)))
+          ? Center(child: Text('Add a card to pay', style: AppText.sans(16, color: Colors.white, weight: FontWeight.w500)))
           : Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -102,14 +102,14 @@ class _CreditCard extends StatelessWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Icon(Icons.contactless_outlined, size: 32),
+                    const Icon(Icons.contactless_outlined, size: 32, color: Colors.white),
                     Text(
                       card.brand.toUpperCase(),
-                      style: AppText.serif(24, weight: FontWeight.w700, style: FontStyle.italic),
+                      style: AppText.serif(24, color: Colors.white, weight: FontWeight.w700, style: FontStyle.italic),
                     ),
                   ],
                 ),
-                Text(card.maskedNumber, style: AppText.sans(20, weight: FontWeight.w500)),
+                Text(card.maskedNumber, style: AppText.sans(20, color: Colors.white, weight: FontWeight.w500)),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -126,8 +126,8 @@ class _CreditCard extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: AppText.sans(10, color: AppColors.textSecondary)),
-        Text(value, style: AppText.sans(14, weight: FontWeight.w600)),
+        Text(label, style: AppText.sans(10, color: Colors.white70)),
+        Text(value, style: AppText.sans(14, color: Colors.white, weight: FontWeight.w600)),
       ],
     );
   }

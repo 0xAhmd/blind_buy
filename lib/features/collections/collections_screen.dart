@@ -88,7 +88,7 @@ class _TabLabel extends StatelessWidget {
           softWrap: false,
           style: AppText.sans(
             14,
-            color: selected ? AppColors.primary : AppColors.textSecondary,
+            color: selected ? AppColors.primary : context.colors.textSecondary,
             weight: FontWeight.w500,
           ),
         ),

@@ -149,9 +149,8 @@ const moodProducts = <String, List<Product>>{
 
 // ---- Checkout -------------------------------------------------------------
 
-/// (title, subtitle, price label, shipping cost, delivery days)
 const deliveryOptions = [
-  ('Standard Delivery', '3–5 business days', 'Free', 0.0, 5),
-  ('Express Delivery', 'Next business day', '+\$10', 10.0, 1),
+  DeliveryOption(title: 'Standard Delivery', subtitle: '3–5 business days', priceLabel: 'Free', cost: 0, days: 5),
+  DeliveryOption(title: 'Express Delivery', subtitle: 'Next business day', priceLabel: '+\$10', cost: 10, days: 1),
 ];
 

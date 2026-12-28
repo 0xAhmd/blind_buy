@@ -105,7 +105,7 @@ class _LimitedOfferCard extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: 12),
-                  Text('CREED', style: AppText.sans(13, color: AppColors.textSecondary)),
+                  Text('CREED', style: AppText.sans(13, color: context.colors.textSecondary)),
                   Text('Aventus Batch 24xor', style: AppText.serif(24, weight: FontWeight.w600, height: 1.1)),
                   const SizedBox(height: 8),
                   Text('02:12:21', style: AppText.serif(24, color: AppColors.primary, weight: FontWeight.w600)),

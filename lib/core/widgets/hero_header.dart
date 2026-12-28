@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../theme/app_colors.dart';
+import '../theme/app_palette.dart';
 import 'buttons.dart';
 import 'perfume_icon.dart';
 
@@ -10,13 +10,13 @@ class HeroHeader extends StatelessWidget {
   const HeroHeader({
     super.key,
     this.image,
-    this.tint = AppColors.card,
+    this.tint,
     this.trailing,
     this.height = 294,
   });
 
   final String? image;
-  final Color tint;
+  final Color? tint; // placeholder color when there is no image (default: card color)
   final Widget? trailing;
   final double height;
 
@@ -28,15 +28,15 @@ class HeroHeader extends StatelessWidget {
         fit: StackFit.expand,
         children: [
           if (image == null)
-            ColoredBox(color: tint, child: const Center(child: PerfumeIcon(size: 120, color: Colors.white54)))
+            ColoredBox(color: tint ?? context.colors.card, child: const Center(child: PerfumeIcon(size: 120, color: Colors.white54)))
           else
             Image.asset(image!, fit: BoxFit.cover),
-          const DecoratedBox(
+          DecoratedBox(
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 begin: Alignment.center,
                 end: Alignment.bottomCenter,
-                colors: [Colors.transparent, AppColors.background],
+                colors: [Colors.transparent, context.colors.background],
               ),
             ),
           ),

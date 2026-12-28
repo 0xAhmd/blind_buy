@@ -2,7 +2,9 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../data/theme_controller.dart';
 import '../theme/app_colors.dart';
+import '../theme/app_palette.dart';
 import '../theme/app_text.dart';
 import 'glass_card.dart';
 
@@ -28,7 +30,7 @@ class StatTile extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 6),
-        Text(label, style: AppText.serif(16, color: AppColors.textMuted)),
+        Text(label, style: AppText.serif(16, color: context.colors.textMuted)),
       ],
     );
   }
@@ -101,7 +103,7 @@ class PreferenceBar extends StatelessWidget {
               value: value,
               minHeight: 4,
               color: color,
-              backgroundColor: Colors.white,
+              backgroundColor: context.colors.outline,
             ),
           ),
         ),
@@ -124,8 +126,8 @@ class UserAvatar extends StatelessWidget {
   Widget build(BuildContext context) {
     return CircleAvatar(
       radius: radius,
-      backgroundColor: AppColors.card,
-      child: Icon(Icons.person_rounded, size: radius, color: AppColors.textSecondary),
+      backgroundColor: context.colors.card,
+      child: Icon(Icons.person_rounded, size: radius, color: context.colors.textSecondary),
     );
   }
 }
@@ -151,7 +153,7 @@ class SettingsTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = destructive ? AppColors.danger : AppColors.textPrimary;
+    final color = destructive ? AppColors.danger : context.colors.textPrimary;
     return InkWell(
       onTap: onTap,
       child: Padding(
@@ -169,11 +171,11 @@ class SettingsTile extends StatelessWidget {
             ),
             const SizedBox(width: 16),
             Expanded(child: Text(label, style: AppText.sans(14, color: color, weight: FontWeight.w500))),
-            if (value != null) Text(value!, style: AppText.caption),
+            if (value != null) Text(value!, style: AppText.caption(context)),
             if (trailing != null)
               trailing!
             else if (onTap != null && !destructive)
-              const Icon(Icons.chevron_right, size: 22, color: AppColors.textSecondary),
+              Icon(Icons.chevron_right, size: 22, color: context.colors.textSecondary),
           ],
         ),
       ),
@@ -228,6 +230,27 @@ class TextAction extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 4),
         child: Text(label, style: AppText.sans(13, color: color ?? AppColors.primary, weight: FontWeight.w600)),
+      ),
+    );
+  }
+}
+
+/// The "Dark mode" row with a switch. Used in Settings and in Profile.
+class DarkModeTile extends StatelessWidget {
+  const DarkModeTile({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: themeController,
+      builder: (context, _) => SettingsTile(
+        icon: Icons.dark_mode_outlined,
+        label: 'Dark mode',
+        trailing: Switch(
+          value: themeController.isDark,
+          onChanged: themeController.setDark,
+          activeTrackColor: AppColors.primary,
+        ),
       ),
     );
   }

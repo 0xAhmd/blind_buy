@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../theme/app_palette.dart';
+
 
 /// Rounded hero banner at the top of sign in / sign up.
 class AuthHero extends StatelessWidget {
@@ -17,7 +19,7 @@ class AuthHero extends StatelessWidget {
   }
 }
 
-/// Black page with a soft gold glow from the top (forgot-password flow).
+/// Page with a soft gold glow from the top (forgot-password flow).
 class GlowBackground extends StatelessWidget {
   const GlowBackground({super.key, required this.child});
 
@@ -27,11 +29,11 @@ class GlowBackground extends StatelessWidget {
   Widget build(BuildContext context) {
     return SizedBox.expand(
       child: DecoratedBox(
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           gradient: RadialGradient(
             center: Alignment.topCenter,
             radius: 1.1,
-            colors: [Color(0x66C8860A), Colors.black],
+            colors: [const Color(0x66C8860A), context.colors.backdrop],
           ),
         ),
         child: child,

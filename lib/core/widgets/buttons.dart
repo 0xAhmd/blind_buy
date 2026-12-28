@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
+import '../theme/app_palette.dart';
 import '../theme/app_text.dart';
 import 'glass_card.dart';
 
@@ -47,7 +48,7 @@ class SecondaryButton extends StatelessWidget {
       child: OutlinedButton(
         onPressed: onPressed,
         style: OutlinedButton.styleFrom(
-          foregroundColor: AppColors.textPrimary,
+          foregroundColor: context.colors.textPrimary,
           side: const BorderSide(color: AppColors.primary),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
           textStyle: AppText.sans(16, weight: FontWeight.w600),
@@ -75,7 +76,7 @@ class SquareIconButton extends StatelessWidget {
         radius: 10,
         padding: EdgeInsets.zero,
         onTap: onTap,
-        child: Center(child: Icon(icon, size: size * 0.6, color: AppColors.textPrimary)),
+        child: Center(child: Icon(icon, size: size * 0.6, color: context.colors.textPrimary)),
       ),
     );
   }

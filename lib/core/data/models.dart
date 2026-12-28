@@ -113,16 +113,45 @@ class Order {
     final events = <TrackingEvent>[];
     for (final status in OrderStatus.values) {
       if (now.isBefore(stepTime(status))) break;
-      final (title, place) = switch (status) {
-        OrderStatus.placed => ('Order Placed', 'Blind Buy app'),
-        OrderStatus.confirmed => ('Order Confirmed', 'Blind Buy Fulfillment Center, Cairo'),
-        OrderStatus.shipped => ('Package Shipped', 'Cairo Sortation Facility'),
-        OrderStatus.delivered => ('Delivered', address.line),
-      };
-      events.add(TrackingEvent(title: title, place: place, time: formatDateTime(stepTime(status), now)));
+      events.add(TrackingEvent(
+        title: _eventTitle(status),
+        place: _eventPlace(status),
+        time: formatDateTime(stepTime(status), now),
+      ));
     }
     return events.reversed.toList();
   }
+
+  String _eventTitle(OrderStatus status) => switch (status) {
+        OrderStatus.placed => 'Order Placed',
+        OrderStatus.confirmed => 'Order Confirmed',
+        OrderStatus.shipped => 'Package Shipped',
+        OrderStatus.delivered => 'Delivered',
+      };
+
+  String _eventPlace(OrderStatus status) => switch (status) {
+        OrderStatus.placed => 'Blind Buy app',
+        OrderStatus.confirmed => 'Blind Buy Fulfillment Center, Cairo',
+        OrderStatus.shipped => 'Cairo Sortation Facility',
+        OrderStatus.delivered => address.line,
+      };
+}
+
+/// A way to deliver an order, chosen in checkout.
+class DeliveryOption {
+  const DeliveryOption({
+    required this.title,
+    required this.subtitle,
+    required this.priceLabel,
+    required this.cost,
+    required this.days,
+  });
+
+  final String title; // "Standard Delivery"
+  final String subtitle; // "3–5 business days"
+  final String priceLabel; // what the customer sees: "Free" or "+$10"
+  final double cost; // added to the order total
+  final int days; // delivery time, used for the estimated date
 }
 
 class AppNotification {

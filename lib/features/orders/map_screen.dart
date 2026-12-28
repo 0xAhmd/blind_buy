@@ -39,14 +39,14 @@ class MapScreen extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: 8),
-                  Text(latest.place, style: AppText.caption),
+                  Text(latest.place, style: AppText.caption(context)),
                   const Padding(padding: EdgeInsets.symmetric(vertical: 12), child: Divider()),
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Icon(Icons.location_on_outlined, size: 18, color: AppColors.textSecondary),
+                      Icon(Icons.location_on_outlined, size: 18, color: context.colors.textSecondary),
                       const SizedBox(width: 8),
-                      Expanded(child: Text(order.address.line, style: AppText.caption)),
+                      Expanded(child: Text(order.address.line, style: AppText.caption(context))),
                     ],
                   ),
                 ],

@@ -19,7 +19,7 @@ class AddressesScreen extends StatelessWidget {
         builder: (context, _) {
           final addresses = walletController.addresses;
           if (addresses.isEmpty) {
-            return Center(child: Text('No saved addresses yet', style: AppText.sans(16, color: AppColors.textMuted)));
+            return Center(child: Text('No saved addresses yet', style: AppText.sans(16, color: context.colors.textMuted)));
           }
           return ListView.separated(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
@@ -64,7 +64,7 @@ class _AddressCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 4),
-          Text(address.line, style: AppText.caption),
+          Text(address.line, style: AppText.caption(context)),
           const SizedBox(height: 8),
           Wrap(
             spacing: 20,

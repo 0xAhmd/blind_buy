@@ -36,7 +36,7 @@ class OrderConfirmedScreen extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('Order Number', style: AppText.caption),
+                          Text('Order Number', style: AppText.caption(context)),
                           const SizedBox(height: 4),
                           Text(orderNumber, style: AppText.sans(16, weight: FontWeight.w600)),
                         ],

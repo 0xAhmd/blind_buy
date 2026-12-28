@@ -49,7 +49,7 @@ class _SignInScreenState extends State<SignInScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.black,
+      backgroundColor: context.colors.backdrop,
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
@@ -84,7 +84,7 @@ class _SignInScreenState extends State<SignInScreen> {
                     FormError(_error),
                     PrimaryButton(label: _busy ? 'Logging in...' : 'Log In', onPressed: _busy ? null : _submit),
                     const SizedBox(height: 24),
-                    Text('— Or Log In With —', style: AppText.caption),
+                    Text('— Or Log In With —', style: AppText.caption(context)),
                     const SizedBox(height: 16),
                     const Row(
                       mainAxisAlignment: MainAxisAlignment.center,
@@ -131,7 +131,7 @@ class _SignInScreenState extends State<SignInScreen> {
           child: Checkbox(
             value: _remember,
             onChanged: (v) => setState(() => _remember = v ?? false),
-            side: const BorderSide(color: AppColors.textSecondary),
+            side: BorderSide(color: context.colors.textSecondary),
             materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
             visualDensity: VisualDensity.compact,
           ),
@@ -176,7 +176,7 @@ class _SocialButton extends StatelessWidget {
         height: 48,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: AppColors.outline),
+          border: Border.all(color: context.colors.outline),
         ),
         child: Center(child: child),
       ),

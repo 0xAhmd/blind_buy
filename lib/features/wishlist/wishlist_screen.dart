@@ -35,14 +35,14 @@ class WishlistScreen extends StatelessWidget {
               child: Text(
                 'Tap the heart on a fragrance to save it here',
                 textAlign: TextAlign.center,
-                style: AppText.sans(16, color: AppColors.textMuted),
+                style: AppText.sans(16, color: context.colors.textMuted),
               ),
             );
           }
           return ListView(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
             children: [
-              Text('Results · ${items.length} fragrances', style: AppText.serif(14, color: AppColors.textMuted)),
+              Text('Results · ${items.length} fragrances', style: AppText.serif(14, color: context.colors.textMuted)),
               const SizedBox(height: 16),
               GridView.count(
                 crossAxisCount: 2,

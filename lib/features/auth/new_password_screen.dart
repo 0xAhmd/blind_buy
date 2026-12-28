@@ -50,7 +50,7 @@ class _NewPasswordScreenState extends State<NewPasswordScreen> {
   Widget build(BuildContext context) {
     final args = ModalRoute.of(context)!.settings.arguments as ResetArgs;
     return Scaffold(
-      backgroundColor: AppColors.black,
+      backgroundColor: context.colors.backdrop,
       body: GlowBackground(
         child: SafeArea(
           child: Padding(

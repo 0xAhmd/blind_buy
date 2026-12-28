@@ -99,7 +99,7 @@ class _HomeHeader extends StatelessWidget {
               ),
               Text(
                 'Discover your obsession',
-                style: AppText.serif(14, style: FontStyle.italic, color: AppColors.textSecondary),
+                style: AppText.serif(14, style: FontStyle.italic, color: context.colors.textSecondary),
               ),
             ],
           ),
@@ -139,14 +139,14 @@ class _PickOfTheWeek extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      const Icon(Icons.auto_awesome, size: 16),
+                      const Icon(Icons.auto_awesome, size: 16, color: Colors.white),
                       const SizedBox(width: 8),
-                      Text('Pick of the week', style: AppText.sans(14, weight: FontWeight.w500)),
+                      Text('Pick of the week', style: AppText.sans(14, color: Colors.white, weight: FontWeight.w500)),
                     ],
                   ),
                   const SizedBox(height: 8),
-                  Text('PARFUMS de MARLY', style: AppText.serif(13, color: AppColors.textSecondary)),
-                  Text('Althaïr', style: AppText.serif(34, weight: FontWeight.w600)),
+                  Text('PARFUMS de MARLY', style: AppText.serif(13, color: Colors.white70)),
+                  Text('Althaïr', style: AppText.serif(34, color: Colors.white, weight: FontWeight.w600)),
                   const SizedBox(height: 8),
                   SizedBox(
                     height: 32,

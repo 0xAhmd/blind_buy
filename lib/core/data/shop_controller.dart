@@ -75,7 +75,7 @@ class ShopController extends ChangeNotifier {
   /// Total number of bottles (a line with quantity 2 counts as 2).
   int get itemCount => _cart.fold(0, (sum, line) => sum + line.quantity);
   double get subtotal => _cart.fold(0, (sum, line) => sum + line.total);
-  double get shipping => deliveryOptions[deliveryIndex].$4;
+  double get shipping => deliveryOptions[deliveryIndex].cost;
 
   bool isWished(Product product) => _wishlist.any((p) => productKey(p) == productKey(product));
 
@@ -157,8 +157,8 @@ class ShopController extends ChangeNotifier {
             'address_name': address.name,
             'address_line': address.line,
             'address_label': address.label,
-            'delivery_title': delivery.$1,
-            'eta_days': delivery.$5,
+            'delivery_title': delivery.title,
+            'eta_days': delivery.days,
             'payment_title': payment,
             'subtotal': subtotal,
             'shipping': shipping,
@@ -180,8 +180,8 @@ class ShopController extends ChangeNotifier {
           placedAt: placedAt,
           items: [for (final line in lines) OrderItem(line.product, line.quantity, line.product.price)],
           address: address,
-          deliveryTitle: delivery.$1,
-          etaDays: delivery.$5,
+          deliveryTitle: delivery.title,
+          etaDays: delivery.days,
           paymentTitle: payment,
           subtotal: subtotal,
           shipping: shipping,
@@ -231,12 +231,12 @@ class ShopController extends ChangeNotifier {
     final id = _userId;
     if (id == null) return;
     // Copy now: the lists may change again before the save runs.
-    final cart = [for (final line in _cart) (productKey(line.product), line.quantity)];
+    final cart = List.of(_cart); // CartLine never changes, so a copy of the list is enough
     final wishlist = [for (final product in _wishlist) productKey(product)];
     _enqueue(() => _write(id, cart, wishlist));
   }
 
-  Future<void> _write(String id, List<(String, int)> cart, List<String> wishlist) async {
+  Future<void> _write(String id, List<CartLine> cart, List<String> wishlist) async {
     final db = await _appDb.database;
     // Small lists: replace the user's rows inside one transaction.
     await db.transaction((txn) async {
@@ -245,8 +245,8 @@ class ShopController extends ChangeNotifier {
       for (var i = 0; i < cart.length; i++) {
         await txn.insert('cart_items', {
           'user_id': id,
-          'product_key': cart[i].$1,
-          'quantity': cart[i].$2,
+          'product_key': productKey(cart[i].product),
+          'quantity': cart[i].quantity,
           'position': i,
         });
       }

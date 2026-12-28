@@ -9,7 +9,7 @@ class PasswordUpdatedScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.black,
+      backgroundColor: context.colors.backdrop,
       body: GlowBackground(
         child: SafeArea(
           child: Padding(
@@ -21,7 +21,7 @@ class PasswordUpdatedScreen extends StatelessWidget {
                   width: 210,
                   height: 210,
                   decoration: const BoxDecoration(shape: BoxShape.circle, color: AppColors.primary),
-                  child: const Icon(Icons.done_all, size: 110, color: AppColors.black),
+                  child: const Icon(Icons.done_all, size: 110, color: AppColors.onPrimary),
                 ),
                 const SizedBox(height: 32),
                 Text('Password Updated!', style: AppText.serif(34, weight: FontWeight.w600)),

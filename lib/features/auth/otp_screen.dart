@@ -71,7 +71,7 @@ class _OtpScreenState extends State<OtpScreen> {
   Widget build(BuildContext context) {
     final email = ModalRoute.of(context)!.settings.arguments as String;
     return Scaffold(
-      backgroundColor: AppColors.black,
+      backgroundColor: context.colors.backdrop,
       body: GlowBackground(
         child: SafeArea(
           child: SingleChildScrollView(
@@ -157,11 +157,11 @@ class _OtpBox extends StatelessWidget {
         decoration: InputDecoration(
           counterText: '',
           filled: true,
-          fillColor: const Color(0xFF0B0F14),
+          fillColor: context.colors.card,
           contentPadding: EdgeInsets.zero,
           border: _border(AppColors.primary),
           enabledBorder: _border(AppColors.primary),
-          focusedBorder: _border(AppColors.textPrimary),
+          focusedBorder: _border(context.colors.textPrimary),
         ),
       ),
     );

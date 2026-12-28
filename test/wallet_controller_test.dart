@@ -140,7 +140,9 @@ void main() {
 
     test('expiry: format and not in the past', () {
       final now = DateTime(2026, 12, 25);
-      expect(parseExpiry('9/27'), (9, 2027));
+      final expiry = parseExpiry('9/27')!;
+      expect(expiry.month, 9);
+      expect(expiry.year, 2027);
       expect(parseExpiry('13/27'), isNull);
       expect(parseExpiry('0927'), isNull);
       expect(validateExpiry('12/26', now), isNull); // valid until the end of the month

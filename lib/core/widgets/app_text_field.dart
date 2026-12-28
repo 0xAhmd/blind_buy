@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../theme/app_colors.dart';
+import '../theme/app_palette.dart';
 import '../theme/app_text.dart';
 
 /// Outlined input used across auth screens. Pass [label] for the "label above" variant.
@@ -41,11 +42,11 @@ class AppTextField extends StatelessWidget {
       style: AppText.sans(14),
       decoration: InputDecoration(
         hintText: hint,
-        hintStyle: AppText.sans(14, color: AppColors.textMuted),
-        prefixIcon: icon == null ? null : Icon(icon, color: AppColors.textSecondary),
+        hintStyle: AppText.sans(14, color: context.colors.textMuted),
+        prefixIcon: icon == null ? null : Icon(icon, color: context.colors.textSecondary),
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        border: _border(AppColors.outline),
-        enabledBorder: _border(AppColors.outline),
+        border: _border(context.colors.outline),
+        enabledBorder: _border(context.colors.outline),
         focusedBorder: _border(AppColors.primary),
       ),
     );

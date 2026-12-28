@@ -23,6 +23,8 @@ class _SplashScreenState extends State<SplashScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return const Scaffold(body: Center(child: PerfumeIcon(size: 177)));
+    return const AlwaysDark(
+      child: Scaffold(body: Center(child: PerfumeIcon(size: 177))),
+    );
   }
 }

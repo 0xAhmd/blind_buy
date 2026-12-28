@@ -56,10 +56,10 @@ class _FloatingNavBar extends StatelessWidget {
   final ValueChanged<int> onChanged;
 
   static const _items = [
-    (Icons.home_rounded, 'Home'),
-    (Icons.inventory_2_rounded, 'Collections'),
-    (Icons.search, 'Search'),
-    (Icons.person_rounded, 'Profile'),
+    _TabInfo(Icons.home_rounded, 'Home'),
+    _TabInfo(Icons.inventory_2_rounded, 'Collections'),
+    _TabInfo(Icons.search, 'Search'),
+    _TabInfo(Icons.person_rounded, 'Profile'),
   ];
 
   @override
@@ -68,17 +68,17 @@ class _FloatingNavBar extends StatelessWidget {
       height: 56,
       padding: const EdgeInsets.symmetric(horizontal: 8),
       decoration: BoxDecoration(
-        color: const Color(0xF2111111),
+        color: context.colors.navBar,
         borderRadius: BorderRadius.circular(28),
-        border: Border.all(color: AppColors.divider),
+        border: Border.all(color: context.colors.divider),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           for (var i = 0; i < _items.length; i++)
             _NavItem(
-              icon: _items[i].$1,
-              label: _items[i].$2,
+              icon: _items[i].icon,
+              label: _items[i].label,
               selected: i == currentIndex,
               onTap: () => onChanged(i),
             ),
@@ -117,7 +117,7 @@ class _NavItem extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 24, color: selected ? AppColors.primary : AppColors.textSecondary),
+            Icon(icon, size: 24, color: selected ? AppColors.primary : context.colors.textSecondary),
             if (selected) ...[
               const SizedBox(width: 8),
               Text(label, style: AppText.serif(15, color: AppColors.primary, weight: FontWeight.w700)),
@@ -127,4 +127,12 @@ class _NavItem extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The icon and name of one tab in the bottom bar.
+class _TabInfo {
+  const _TabInfo(this.icon, this.label);
+
+  final IconData icon;
+  final String label;
 }

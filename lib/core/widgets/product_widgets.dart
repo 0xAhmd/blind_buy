@@ -63,7 +63,7 @@ class ProductCard extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               textAlign: TextAlign.center,
-              style: AppText.caption,
+              style: AppText.caption(context),
             ),
           ],
         ),
@@ -129,7 +129,7 @@ class ProductListTile extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(product.brand, style: AppText.brand, maxLines: 1, overflow: TextOverflow.ellipsis),
+                      Text(product.brand, style: AppText.brand(context), maxLines: 1, overflow: TextOverflow.ellipsis),
                       const SizedBox(height: 4),
                       Text(product.name, style: AppText.productName, maxLines: 1, overflow: TextOverflow.ellipsis),
                       const SizedBox(height: 4),

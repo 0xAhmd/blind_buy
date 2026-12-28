@@ -33,7 +33,7 @@ class _CardFormScreenState extends State<CardFormScreen> {
       setState(() => _error = problem);
       return;
     }
-    final (month, year) = parseExpiry(_expiry.text)!; // validated just above
+    final expiry = parseExpiry(_expiry.text)!; // validated just above
     setState(() {
       _busy = true;
       _error = null;
@@ -42,8 +42,8 @@ class _CardFormScreenState extends State<CardFormScreen> {
       await walletController.addCard(
         holder: _holder.text,
         number: _number.text,
-        expMonth: month,
-        expYear: year,
+        expMonth: expiry.month,
+        expYear: expiry.year,
         makeDefault: _makeDefault,
       );
       if (!mounted) return;
@@ -102,7 +102,7 @@ class _CardFormScreenState extends State<CardFormScreen> {
           const SizedBox(height: 16),
           Text(
             'Only the card brand and the last 4 digits are saved on this device. The full number is never stored.',
-            style: AppText.caption,
+            style: AppText.caption(context),
           ),
         ],
       ),

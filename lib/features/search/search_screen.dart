@@ -43,7 +43,7 @@ class _SearchScreenState extends State<SearchScreen> {
                       style: AppText.sans(14),
                       decoration: InputDecoration.collapsed(
                         hintText: 'What are you looking for ?',
-                        hintStyle: AppText.sans(14, color: AppColors.textSecondary),
+                        hintStyle: AppText.sans(14, color: context.colors.textSecondary),
                       ),
                     ),
                   ),
@@ -57,7 +57,7 @@ class _SearchScreenState extends State<SearchScreen> {
               alignment: Alignment.centerLeft,
               child: Text(
                 'Results · ${results.length} fragrances',
-                style: AppText.serif(14, color: AppColors.textMuted),
+                style: AppText.serif(14, color: context.colors.textMuted),
               ),
             ),
           ),

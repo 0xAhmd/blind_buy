@@ -58,7 +58,7 @@ class _ProfileHeader extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(authController.user?.name ?? 'Guest', style: AppText.serif(24, weight: FontWeight.w600)),
-                Text(authController.user?.handle ?? '', style: AppText.serif(14, color: AppColors.textSecondary)),
+                Text(authController.user?.handle ?? '', style: AppText.serif(14, color: context.colors.textSecondary)),
               ],
             ),
           ),
@@ -151,7 +151,7 @@ class _PreferenceTile extends StatelessWidget {
           Text(value, style: AppText.serif(22, weight: FontWeight.w600)),
           if (hint != null) ...[
             const SizedBox(height: 8),
-            Text(hint!, style: AppText.sans(12, color: AppColors.textMuted)),
+            Text(hint!, style: AppText.sans(12, color: context.colors.textMuted)),
           ],
           if (progress != null) ...[
             const SizedBox(height: 8),
@@ -161,7 +161,7 @@ class _PreferenceTile extends StatelessWidget {
                 value: progress,
                 minHeight: 4,
                 color: AppColors.primary,
-                backgroundColor: Colors.white,
+                backgroundColor: context.colors.outline,
               ),
             ),
           ],
@@ -184,11 +184,7 @@ class _SettingsList extends StatelessWidget {
             onTap: () => Navigator.pushNamed(context, Routes.notifications),
           ),
           const Divider(),
-          SettingsTile(
-            icon: Icons.dark_mode_outlined,
-            label: 'Dark Mode',
-            onTap: () => Navigator.pushNamed(context, Routes.settings),
-          ),
+          const DarkModeTile(),
           const Divider(),
           SettingsTile(
             icon: Icons.local_shipping_outlined,

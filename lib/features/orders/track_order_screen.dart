@@ -58,7 +58,7 @@ class _KeyValue extends StatelessWidget {
         children: [
           Text(label, style: style),
           const SizedBox(width: 16),
-          Expanded(child: Text(value, textAlign: TextAlign.right, style: bold ? style : AppText.caption)),
+          Expanded(child: Text(value, textAlign: TextAlign.right, style: bold ? style : AppText.caption(context))),
         ],
       ),
     );
@@ -79,7 +79,7 @@ class _InfoCard extends StatelessWidget {
         children: [
           Text(order.trackingNumber, style: AppText.sans(18, weight: FontWeight.w600)),
           const SizedBox(height: 4),
-          Text('Blind Buy Express', style: AppText.caption),
+          Text('Blind Buy Express', style: AppText.caption(context)),
           const Padding(padding: EdgeInsets.symmetric(vertical: 16), child: Divider()),
           if (delivered)
             _KeyValue('Delivered', formatDateTime(order.stepTime(OrderStatus.delivered), now))
@@ -111,7 +111,7 @@ class _TapHint extends StatelessWidget {
   const _TapHint();
 
   @override
-  Widget build(BuildContext context) => Text('Tap for more info', style: AppText.caption);
+  Widget build(BuildContext context) => Text('Tap for more info', style: AppText.caption(context));
 }
 
 /// Map picture with the route. Tap it to open the full-screen map.
@@ -142,7 +142,7 @@ class _MapPlaceholder extends StatelessWidget {
                     color: const Color(0xD9111111),
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: const Icon(Icons.open_in_full, size: 18),
+                  child: const Icon(Icons.open_in_full, size: 18, color: Colors.white),
                 ),
               ),
             ],
@@ -191,10 +191,10 @@ class _TimelineRow extends StatelessWidget {
                   height: 14,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: isFirst ? AppColors.primary : AppColors.textMuted,
+                    color: isFirst ? AppColors.primary : context.colors.textMuted,
                   ),
                 ),
-                if (!isLast) Expanded(child: Container(width: 1, color: AppColors.divider)),
+                if (!isLast) Expanded(child: Container(width: 1, color: context.colors.divider)),
               ],
             ),
           ),
@@ -207,8 +207,8 @@ class _TimelineRow extends StatelessWidget {
                 children: [
                   Text(event.title, style: AppText.sans(14, weight: FontWeight.w600)),
                   const SizedBox(height: 2),
-                  Text(event.place, style: AppText.caption),
-                  Text(event.time, style: AppText.caption),
+                  Text(event.place, style: AppText.caption(context)),
+                  Text(event.time, style: AppText.caption(context)),
                 ],
               ),
             ),
@@ -242,7 +242,7 @@ class _PackageInfo extends StatelessWidget {
                     children: [
                       Text(order.items[i].product.name, style: AppText.sans(15, weight: FontWeight.w500)),
                       const SizedBox(height: 2),
-                      Text(order.items[i].product.brand, style: AppText.brand),
+                      Text(order.items[i].product.brand, style: AppText.brand(context)),
                       const SizedBox(height: 6),
                       Text('${order.items[i].quantity} × ${money(order.items[i].unitPrice)}', style: AppText.price),
                     ],

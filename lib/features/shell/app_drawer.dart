@@ -29,7 +29,7 @@ class AppDrawer extends StatelessWidget {
                 builder: (context, _) => Column(
                   children: [
                     Center(child: Text(authController.user?.firstName ?? 'Guest', style: AppText.serif(30, weight: FontWeight.w600))),
-                    Center(child: Text(authController.user?.email ?? '', style: AppText.caption)),
+                    Center(child: Text(authController.user?.email ?? '', style: AppText.caption(context))),
                   ],
                 ),
               ),

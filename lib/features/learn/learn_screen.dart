@@ -58,7 +58,7 @@ class _ArticleCard extends StatelessWidget {
                 const SizedBox(height: 4),
                 Text(article.title, style: AppText.sans(14, weight: FontWeight.w500)),
                 const SizedBox(height: 8),
-                Text('${article.readTime} · ${article.category}', style: AppText.caption),
+                Text('${article.readTime} · ${article.category}', style: AppText.caption(context)),
               ],
             ),
           ),

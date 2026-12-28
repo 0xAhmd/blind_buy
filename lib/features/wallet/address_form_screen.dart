@@ -137,9 +137,9 @@ class _LabelChip extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: selected ? AppColors.primary : AppColors.outline),
+          border: Border.all(color: selected ? AppColors.primary : context.colors.outline),
         ),
-        child: Text(label, style: AppText.sans(14, color: selected ? AppColors.primary : AppColors.textSecondary)),
+        child: Text(label, style: AppText.sans(14, color: selected ? AppColors.primary : context.colors.textSecondary)),
       ),
     );
   }

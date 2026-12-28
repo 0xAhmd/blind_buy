@@ -19,7 +19,7 @@ class CardsScreen extends StatelessWidget {
         builder: (context, _) {
           final cards = walletController.cards;
           if (cards.isEmpty) {
-            return Center(child: Text('No saved cards yet', style: AppText.sans(16, color: AppColors.textMuted)));
+            return Center(child: Text('No saved cards yet', style: AppText.sans(16, color: context.colors.textMuted)));
           }
           return ListView.separated(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
@@ -59,7 +59,7 @@ class _CardTile extends StatelessWidget {
                   children: [
                     Text(card.title, style: AppText.sans(14, weight: FontWeight.w600)),
                     const SizedBox(height: 4),
-                    Text('${card.holder} · ${card.expiry}', style: AppText.caption),
+                    Text('${card.holder} · ${card.expiry}', style: AppText.caption(context)),
                   ],
                 ),
               ),

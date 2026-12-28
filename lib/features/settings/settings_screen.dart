@@ -10,9 +10,6 @@ class SettingsScreen extends StatefulWidget {
 }
 
 class _SettingsScreenState extends State<SettingsScreen> {
-  // Only the dark theme is designed, so this switch is visual for now.
-  bool _darkMode = true;
-
   @override
   Widget build(BuildContext context) {
     return PageScaffold(
@@ -25,11 +22,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           _Section(
             title: 'App',
             tiles: [
-              SettingsTile(
-                icon: Icons.dark_mode_outlined,
-                label: 'Dark mode',
-                trailing: _switch(_darkMode, (v) => setState(() => _darkMode = v)),
-              ),
+              const DarkModeTile(), // saved, switches the whole app
               // Saved in the database, so the choice is still there next time.
               ListenableBuilder(
                 listenable: settingsController,
@@ -132,7 +125,7 @@ class _ProfileCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(authController.user?.name ?? 'Guest', style: AppText.serif(24, weight: FontWeight.w600)),
-                  Text(authController.user?.handle ?? '', style: AppText.serif(14, color: AppColors.textSecondary)),
+                  Text(authController.user?.handle ?? '', style: AppText.serif(14, color: context.colors.textSecondary)),
                 ],
               ),
             ),
@@ -164,7 +157,7 @@ class _Section extends StatelessWidget {
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-            child: Text(title, style: AppText.sans(13, color: AppColors.textMuted, weight: FontWeight.w600)),
+            child: Text(title, style: AppText.sans(13, color: context.colors.textMuted, weight: FontWeight.w600)),
           ),
           for (final tile in tiles) ...[const Divider(height: 16), tile],
         ],

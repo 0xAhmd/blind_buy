@@ -13,11 +13,11 @@ class MoodScreen extends StatelessWidget {
     return PageScaffold(
       title: mood,
       body: products.isEmpty
-          ? Center(child: Text('Nothing here yet', style: AppText.sans(16, color: AppColors.textMuted)))
+          ? Center(child: Text('Nothing here yet', style: AppText.sans(16, color: context.colors.textMuted)))
           : ListView(
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
               children: [
-                Text('${products.length} fragrances', style: AppText.serif(14, color: AppColors.textMuted)),
+                Text('${products.length} fragrances', style: AppText.serif(14, color: context.colors.textMuted)),
                 const SizedBox(height: 16),
                 GridView.count(
                   crossAxisCount: 2,

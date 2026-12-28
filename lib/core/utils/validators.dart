@@ -63,21 +63,28 @@ String? validateCardNumber(String input) {
   return null;
 }
 
-/// "09/27" or "9/27" becomes (9, 2027). Returns null if it is not MM/YY.
-(int, int)? parseExpiry(String input) {
+/// A card expiry date such as 09/27.
+class Expiry {
+  const Expiry(this.month, this.year);
+
+  final int month; // 1 to 12
+  final int year; // four digits, like 2027
+}
+
+/// "09/27" or "9/27" becomes month 9, year 2027. Returns null if it is not MM/YY.
+Expiry? parseExpiry(String input) {
   final match = RegExp(r'^\s*(\d{1,2})\s*/\s*(\d{2})\s*$').firstMatch(input);
   if (match == null) return null;
   final month = int.parse(match[1]!);
   if (month < 1 || month > 12) return null;
-  return (month, 2000 + int.parse(match[2]!));
+  return Expiry(month, 2000 + int.parse(match[2]!));
 }
 
 String? validateExpiry(String input, [DateTime? now]) {
   final parsed = parseExpiry(input);
   if (parsed == null) return 'Enter the expiry as MM/YY';
   final today = now ?? DateTime.now();
-  final (month, year) = parsed;
   // A card works until the end of its expiry month.
-  if (year < today.year || (year == today.year && month < today.month)) return 'This card has expired';
+  if (parsed.year < today.year || (parsed.year == today.year && parsed.month < today.month)) return 'This card has expired';
   return null;
 }

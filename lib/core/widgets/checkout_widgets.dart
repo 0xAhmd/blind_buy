@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../data/models.dart';
 import '../theme/app_colors.dart';
+import '../theme/app_palette.dart';
 import '../theme/app_text.dart';
 import '../utils/helpers.dart';
 import 'surface_card.dart';
@@ -25,7 +26,7 @@ class CheckoutStepper extends StatelessWidget {
             Expanded(
               child: Padding(
                 padding: const EdgeInsets.only(top: 21),
-                child: Container(height: 1, color: i < current ? AppColors.primary : AppColors.divider),
+                child: Container(height: 1, color: i < current ? AppColors.primary : context.colors.divider),
               ),
             ),
         ],
@@ -54,19 +55,19 @@ class _Step extends StatelessWidget {
             height: 42,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: active ? AppColors.primary : AppColors.card,
+              color: active ? AppColors.primary : context.colors.card,
             ),
             child: Center(
               child: done
                   ? const Icon(Icons.check, color: AppColors.onPrimary)
                   : Text(
                       '${index + 1}',
-                      style: AppText.sans(16, color: active ? AppColors.onPrimary : AppColors.textSecondary, weight: FontWeight.w600),
+                      style: AppText.sans(16, color: active ? AppColors.onPrimary : context.colors.textSecondary, weight: FontWeight.w600),
                     ),
             ),
           ),
           const SizedBox(height: 8),
-          Text(label, style: AppText.sans(12, color: active ? AppColors.textPrimary : AppColors.textMuted)),
+          Text(label, style: AppText.sans(12, color: active ? context.colors.textPrimary : context.colors.textMuted)),
         ],
       ),
     );
@@ -93,7 +94,7 @@ class SelectableCard extends StatelessWidget {
             height: 20,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              border: Border.all(color: selected ? AppColors.primary : AppColors.textSecondary, width: 1.5),
+              border: Border.all(color: selected ? AppColors.primary : context.colors.textSecondary, width: 1.5),
             ),
             child: selected
                 ? Center(
@@ -179,11 +180,11 @@ class OrderTracker extends StatelessWidget {
             width: 56,
             child: Column(
               children: [
-                Icon(_icons[i], size: 20, color: i <= step ? AppColors.primary : AppColors.textMuted),
+                Icon(_icons[i], size: 20, color: i <= step ? AppColors.primary : context.colors.textMuted),
                 const SizedBox(height: 4),
                 Text(
                   _labels[i],
-                  style: AppText.sans(11, color: i <= step ? AppColors.textPrimary : AppColors.textMuted),
+                  style: AppText.sans(11, color: i <= step ? context.colors.textPrimary : context.colors.textMuted),
                 ),
               ],
             ),
@@ -192,7 +193,7 @@ class OrderTracker extends StatelessWidget {
             Expanded(
               child: Padding(
                 padding: const EdgeInsets.only(top: 10),
-                child: Container(height: 1, color: i < step ? AppColors.primary : AppColors.divider),
+                child: Container(height: 1, color: i < step ? AppColors.primary : context.colors.divider),
               ),
             ),
         ],

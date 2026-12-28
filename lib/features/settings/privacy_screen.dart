@@ -55,7 +55,7 @@ class PrivacyScreen extends StatelessWidget {
                     const SizedBox(height: 12),
                     Text(
                       'Your account, cart, wishlist, orders, addresses and cards are saved only in this app on your phone. Passwords are stored as a salted hash, and only the last 4 digits of a card are kept.',
-                      style: AppText.sans(14, color: AppColors.textSecondary),
+                      style: AppText.sans(14, color: context.colors.textSecondary),
                     ),
                   ],
                 ),

@@ -95,7 +95,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
                 const SizedBox(height: 12),
                 Text(
                   'Deleting your account removes your profile, cart, wishlist, order history, saved addresses and saved cards from this device.',
-                  style: AppText.sans(14, color: AppColors.textSecondary),
+                  style: AppText.sans(14, color: context.colors.textSecondary),
                 ),
               ],
             ),

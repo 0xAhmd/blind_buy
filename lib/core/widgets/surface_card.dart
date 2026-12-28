@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../theme/app_colors.dart';
+import '../theme/app_palette.dart';
 
 /// Solid dark-grey card (Figma "secondary"): auth card, settings groups, order cards.
 class SurfaceCard extends StatelessWidget {
@@ -24,7 +24,7 @@ class SurfaceCard extends StatelessWidget {
     final borderRadius = BorderRadius.circular(radius);
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: AppColors.card,
+        color: context.colors.card,
         borderRadius: borderRadius,
         border: borderColor == null ? null : Border.all(color: borderColor!),
       ),

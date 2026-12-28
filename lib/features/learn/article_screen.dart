@@ -20,16 +20,16 @@ class ArticleScreen extends StatelessWidget {
           const SizedBox(height: 12),
           Row(
             children: [
-              const Icon(Icons.schedule, size: 16, color: AppColors.textMuted),
+              Icon(Icons.schedule, size: 16, color: context.colors.textMuted),
               const SizedBox(width: 6),
-              Text(article.readTime, style: AppText.caption),
+              Text(article.readTime, style: AppText.caption(context)),
             ],
           ),
           const Padding(padding: EdgeInsets.symmetric(vertical: 24), child: Divider()),
           for (final paragraph in article.body)
             Padding(
               padding: const EdgeInsets.only(bottom: 20),
-              child: Text(paragraph, style: AppText.sans(16, color: AppColors.textSecondary).copyWith(height: 1.6)),
+              child: Text(paragraph, style: AppText.sans(16, color: context.colors.textSecondary).copyWith(height: 1.6)),
             ),
         ],
       ),

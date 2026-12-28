@@ -3,35 +3,43 @@ import 'package:flutter/services.dart';
 
 import 'package:blind_buy/core/core.dart';
 
+/// One question with its answer.
+class _Faq {
+  const _Faq({required this.question, required this.answer});
+
+  final String question;
+  final String answer;
+}
+
 // Sample answers for the project. Have them reviewed before the app is published.
 const _faqs = [
-  (
-    'How does Blind Buy work?',
-    'Browse fragrances by mood, notes and accords, add the ones you like to your cart, and check out. Every product page shows the note pyramid and accords so you can choose without smelling first.',
+  _Faq(
+    question: 'How does Blind Buy work?',
+    answer: 'Browse fragrances by mood, notes and accords, add the ones you like to your cart, and check out. Every product page shows the note pyramid and accords so you can choose without smelling first.',
   ),
-  (
-    'How long does delivery take?',
-    'Standard delivery takes 3 to 5 business days and is free. Express delivery costs 10 dollars and arrives the next business day.',
+  _Faq(
+    question: 'How long does delivery take?',
+    answer: 'Standard delivery takes 3 to 5 business days and is free. Express delivery costs 10 dollars and arrives the next business day.',
   ),
-  (
-    'Where can I track my order?',
-    'Open Orders from the menu and tap Track Parcel on any order. The status moves from Placed to Confirmed, Shipped and Delivered.',
+  _Faq(
+    question: 'Where can I track my order?',
+    answer: 'Open Orders from the menu and tap Track Parcel on any order. The status moves from Placed to Confirmed, Shipped and Delivered.',
   ),
-  (
-    'Is my card information safe?',
-    'The app only keeps the card brand and the last 4 digits on your device. The full number and the security code are never saved.',
+  _Faq(
+    question: 'Is my card information safe?',
+    answer: 'The app only keeps the card brand and the last 4 digits on your device. The full number and the security code are never saved.',
   ),
-  (
-    'How do I change my address or card?',
-    'Go to Settings, then Saved addresses or Payment Methods. You can add, edit, delete and choose a default there.',
+  _Faq(
+    question: 'How do I change my address or card?',
+    answer: 'Go to Settings, then Saved addresses or Payment Methods. You can add, edit, delete and choose a default there.',
   ),
-  (
-    'I forgot my password',
-    'On the Sign In page tap Forgot Password and follow the steps. If you are signed in, use Change Password in Settings.',
+  _Faq(
+    question: 'I forgot my password',
+    answer: 'On the Sign In page tap Forgot Password and follow the steps. If you are signed in, use Change Password in Settings.',
   ),
-  (
-    'How do I delete my account?',
-    'Open Settings, then Delete Account, and confirm with your password. Your profile and all saved data are removed from this device.',
+  _Faq(
+    question: 'How do I delete my account?',
+    answer: 'Open Settings, then Delete Account, and confirm with your password. Your profile and all saved data are removed from this device.',
   ),
 ];
 
@@ -64,9 +72,9 @@ class HelpScreen extends StatelessWidget {
                         childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
                         expandedCrossAxisAlignment: CrossAxisAlignment.start,
                         iconColor: AppColors.primary,
-                        collapsedIconColor: AppColors.textSecondary,
-                        title: Text(faq.$1, style: AppText.sans(14, weight: FontWeight.w600)),
-                        children: [Text(faq.$2, style: AppText.sans(14, color: AppColors.textSecondary))],
+                        collapsedIconColor: context.colors.textSecondary,
+                        title: Text(faq.question, style: AppText.sans(14, weight: FontWeight.w600)),
+                        children: [Text(faq.answer, style: AppText.sans(14, color: context.colors.textSecondary))],
                       ),
                     ),
                   ),
@@ -91,11 +99,11 @@ class HelpScreen extends StatelessWidget {
                     children: [
                       Text('Email support', style: AppText.sans(14, weight: FontWeight.w600)),
                       const SizedBox(height: 4),
-                      Text(_supportEmail, style: AppText.caption),
+                      Text(_supportEmail, style: AppText.caption(context)),
                     ],
                   ),
                 ),
-                const Icon(Icons.copy, size: 18, color: AppColors.textSecondary),
+                Icon(Icons.copy, size: 18, color: context.colors.textSecondary),
               ],
             ),
           ),

@@ -47,7 +47,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   @override
   Widget build(BuildContext context) {
     final page = _pages[_index];
-    return Scaffold(
+    return AlwaysDark(
+      child: Scaffold(
       body: Stack(
         children: [
           PageView.builder(
@@ -65,7 +66,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               decoration: BoxDecoration(
                 color: const Color(0xE61A1A1A),
                 borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
-                border: Border.all(color: AppColors.divider),
+                border: Border.all(color: context.colors.divider),
               ),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -84,6 +85,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             ),
           ),
         ],
+      ),
       ),
     );
   }

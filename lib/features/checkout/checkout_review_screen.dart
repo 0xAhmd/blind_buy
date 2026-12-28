@@ -70,7 +70,7 @@ class _CheckoutReviewScreenState extends State<CheckoutReviewScreen> {
               children: [
                 _InfoRow(label: 'Ship to', value: address?.line ?? 'Not selected'),
                 const Padding(padding: EdgeInsets.symmetric(vertical: 12), child: Divider()),
-                _InfoRow(label: 'Delivery', value: '${delivery.$1} · ${delivery.$3} · ${delivery.$2}'),
+                _InfoRow(label: 'Delivery', value: '${delivery.title} · ${delivery.priceLabel} · ${delivery.subtitle}'),
                 const Padding(padding: EdgeInsets.symmetric(vertical: 12), child: Divider()),
                 _InfoRow(label: 'Payment', value: card?.title ?? 'Not selected'),
               ],
@@ -100,11 +100,11 @@ class _ReviewItem extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(product.brand, style: AppText.brand, maxLines: 1, overflow: TextOverflow.ellipsis),
+              Text(product.brand, style: AppText.brand(context), maxLines: 1, overflow: TextOverflow.ellipsis),
               const SizedBox(height: 4),
               Text(product.name, style: AppText.sans(15, weight: FontWeight.w500), maxLines: 1, overflow: TextOverflow.ellipsis),
               const SizedBox(height: 4),
-              Text('${line.quantity} × ${product.size}', style: AppText.caption),
+              Text('${line.quantity} × ${product.size}', style: AppText.caption(context)),
             ],
           ),
         ),
@@ -127,7 +127,7 @@ class _InfoRow extends StatelessWidget {
       children: [
         Text(label, style: AppText.sans(14, weight: FontWeight.w500)),
         const SizedBox(width: 16),
-        Expanded(child: Text(value, textAlign: TextAlign.right, style: AppText.caption)),
+        Expanded(child: Text(value, textAlign: TextAlign.right, style: AppText.caption(context))),
       ],
     );
   }

@@ -9,5 +9,6 @@ Future<void> main() async {
   await shopController.init(); // then that user's saved cart and wishlist
   await walletController.init(); // and saved addresses and cards
   await settingsController.init(); // and the app settings
+  await themeController.init(); // and dark / light mode
   runApp(const BlindBuyApp());
 }

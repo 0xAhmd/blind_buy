@@ -57,7 +57,7 @@ class _BrandStat extends StatelessWidget {
       children: [
         Text(value, style: AppText.serif(26, weight: FontWeight.w600)),
         const SizedBox(height: 4),
-        Text(label, style: AppText.serif(15, color: AppColors.textMuted)),
+        Text(label, style: AppText.serif(15, color: context.colors.textMuted)),
       ],
     );
   }

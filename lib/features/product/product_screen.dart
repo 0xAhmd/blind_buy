@@ -107,7 +107,7 @@ class _ProductScreenState extends State<ProductScreen> {
       children: [
         GestureDetector(
           onTap: () => Navigator.pushNamed(context, Routes.brand),
-          child: Text(_product.brand, style: AppText.sans(14, color: AppColors.textSecondary, weight: FontWeight.w600)),
+          child: Text(_product.brand, style: AppText.sans(14, color: context.colors.textSecondary, weight: FontWeight.w600)),
         ),
         const SizedBox(height: 4),
         Text(_product.name, style: AppText.serif(32, weight: FontWeight.w600)),
@@ -116,7 +116,7 @@ class _ProductScreenState extends State<ProductScreen> {
           children: [
             for (var i = 0; i < 5; i++) const Icon(Icons.star_rounded, size: 18, color: AppColors.primary),
             const SizedBox(width: 12),
-            Text('5 Stars · 3,847 reviews', style: AppText.caption),
+            Text('5 Stars · 3,847 reviews', style: AppText.caption(context)),
           ],
         ),
       ],

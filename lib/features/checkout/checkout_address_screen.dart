@@ -48,7 +48,7 @@ class _CheckoutAddressScreenState extends State<CheckoutAddressScreen> {
                             children: [
                               Text(address.name, style: AppText.sans(14, weight: FontWeight.w600)),
                               const SizedBox(height: 4),
-                              Text(address.line, style: AppText.caption),
+                              Text(address.line, style: AppText.caption(context)),
                             ],
                           ),
                         ),
@@ -83,14 +83,14 @@ class _CheckoutAddressScreenState extends State<CheckoutAddressScreen> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(deliveryOptions[i].$1, style: AppText.sans(14, weight: FontWeight.w600)),
+                              Text(deliveryOptions[i].title, style: AppText.sans(14, weight: FontWeight.w600)),
                               const SizedBox(height: 4),
-                              Text(deliveryOptions[i].$2, style: AppText.caption),
+                              Text(deliveryOptions[i].subtitle, style: AppText.caption(context)),
                             ],
                           ),
                         ),
                         Text(
-                          deliveryOptions[i].$3,
+                          deliveryOptions[i].priceLabel,
                           style: AppText.sans(14, color: AppColors.primary, weight: FontWeight.w600),
                         ),
                       ],

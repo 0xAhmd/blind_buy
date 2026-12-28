@@ -24,7 +24,7 @@ class CartScreen extends StatelessWidget {
                   onPressed: () => Navigator.pushNamed(context, Routes.checkoutAddress),
                 ),
           body: lines.isEmpty
-              ? Center(child: Text('Your cart is empty', style: AppText.sans(16, color: AppColors.textMuted)))
+              ? Center(child: Text('Your cart is empty', style: AppText.sans(16, color: context.colors.textMuted)))
               : ListView(
                   padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
                   children: [
@@ -69,7 +69,7 @@ class _CartItem extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    Expanded(child: Text(product.brand, style: AppText.brand, maxLines: 1, overflow: TextOverflow.ellipsis)),
+                    Expanded(child: Text(product.brand, style: AppText.brand(context), maxLines: 1, overflow: TextOverflow.ellipsis)),
                     GestureDetector(onTap: onRemove, child: const Icon(Icons.cancel_outlined, size: 24)),
                   ],
                 ),
@@ -80,7 +80,7 @@ class _CartItem extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(product.priceLabel, style: AppText.price),
-                    Text(line.quantity == 1 ? '1 Item' : '${line.quantity} Items', style: AppText.caption),
+                    Text(line.quantity == 1 ? '1 Item' : '${line.quantity} Items', style: AppText.caption(context)),
                   ],
                 ),
               ],
