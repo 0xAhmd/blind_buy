@@ -51,7 +51,10 @@ void main() {
     await addAddressAndCard();
   });
 
-  tearDown(() => db.close());
+  tearDown(() async {
+    await waitForSaves(); // a save must not run after the database is closed
+    await db.close();
+  });
 
   Future<Order> place() => orders.placeOrder(address: wallet.selectedAddress!, card: wallet.selectedCard!);
 

@@ -60,6 +60,7 @@ void main() {
     expect(seen.background, AppPalette.light.background);
 
     await tester.pumpWidget(app(Brightness.dark));
+    await tester.pumpAndSettle(); // the theme change is animated
     expect(seen.background, AppPalette.dark.background);
   });
 }

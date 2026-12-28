@@ -16,10 +16,10 @@ class ProfileScreen extends StatelessWidget {
       bottom: false,
       child: ListView(
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 120),
-        children: [
-          const ProfileHeader(),
-          const SizedBox(height: 24),
-          const Row(
+        children: const [
+          ProfileHeader(),
+          SizedBox(height: 24),
+          Row(
             children: [
               Expanded(child: StatTile(value: '44', label: 'Owned')),
               SizedBox(width: 16),
@@ -28,18 +28,18 @@ class ProfileScreen extends StatelessWidget {
               Expanded(child: StatTile(value: '24', label: 'Reviews')),
             ],
           ),
-          const SizedBox(height: 24),
-          const SectionTitle('Nose Profile'),
-          const SizedBox(height: 16),
-          const NoseProfileCard(),
-          const SizedBox(height: 24),
-          const SectionTitle('My Preferences'),
-          const SizedBox(height: 16),
-          const PreferencesGrid(),
-          const SizedBox(height: 24),
-          const SectionTitle('Settings'),
-          const SizedBox(height: 16),
-          const SettingsList(),
+          SizedBox(height: 24),
+          SectionTitle('Nose Profile'),
+          SizedBox(height: 16),
+          NoseProfileCard(),
+          SizedBox(height: 24),
+          SectionTitle('My Preferences'),
+          SizedBox(height: 16),
+          PreferencesGrid(),
+          SizedBox(height: 24),
+          SectionTitle('Settings'),
+          SizedBox(height: 16),
+          SettingsList(),
         ],
       ),
     );

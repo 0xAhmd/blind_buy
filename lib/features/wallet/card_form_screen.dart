@@ -93,7 +93,7 @@ class _CardFormScreenState extends State<CardFormScreen> {
             const SizedBox(height: 16),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
-              activeColor: AppColors.primary,
+              activeThumbColor: AppColors.primary,
               title: Text('Set as default card', style: AppText.sans(14)),
               value: _makeDefault,
               onChanged: (value) => setState(() => _makeDefault = value),

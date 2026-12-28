@@ -1,4 +1,4 @@
-/// Each validator returns an error message, or null when the value is fine.
+// Each validator returns an error message, or null when the value is fine.
 
 String? validateName(String value) => value.trim().isEmpty ? 'Please enter your name' : null;
 
