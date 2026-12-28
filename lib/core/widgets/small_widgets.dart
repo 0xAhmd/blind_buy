@@ -1,8 +1,5 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 
-import '../data/theme_controller.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_palette.dart';
 import '../theme/app_text.dart';
@@ -32,46 +29,6 @@ class StatTile extends StatelessWidget {
         const SizedBox(height: 6),
         Text(label, style: AppText.serif(16, color: context.colors.textMuted)),
       ],
-    );
-  }
-}
-
-/// Gold pill used for order status ("Shipped") and address labels ("Home").
-class StatusChip extends StatelessWidget {
-  const StatusChip(this.label, {super.key});
-
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-      decoration: BoxDecoration(
-        color: const Color(0x33C8860A),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.glassBorder),
-      ),
-      child: Text(label, style: AppText.sans(12, color: AppColors.primary, weight: FontWeight.w600)),
-    );
-  }
-}
-
-/// Rounded chip for scent notes ("citrus", "Grapefruit").
-class NoteChip extends StatelessWidget {
-  const NoteChip(this.label, {super.key});
-
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(16),
-        gradient: const LinearGradient(colors: [AppColors.glassStart, AppColors.glassEnd]),
-        border: Border.all(color: AppColors.glassBorder),
-      ),
-      child: Text(label, style: AppText.sans(13)),
     );
   }
 }
@@ -117,6 +74,7 @@ class PreferenceBar extends StatelessWidget {
   }
 }
 
+/// Round placeholder picture of the user.
 class UserAvatar extends StatelessWidget {
   const UserAvatar({super.key, this.radius = 20});
 
@@ -130,88 +88,6 @@ class UserAvatar extends StatelessWidget {
       child: Icon(Icons.person_rounded, size: radius, color: context.colors.textSecondary),
     );
   }
-}
-
-/// Icon in a tinted square + label + optional value / arrow (Profile + Settings rows).
-class SettingsTile extends StatelessWidget {
-  const SettingsTile({
-    super.key,
-    required this.icon,
-    required this.label,
-    this.value,
-    this.trailing,
-    this.onTap,
-    this.destructive = false,
-  });
-
-  final IconData icon;
-  final String label;
-  final String? value;
-  final Widget? trailing;
-  final VoidCallback? onTap;
-  final bool destructive;
-
-  @override
-  Widget build(BuildContext context) {
-    final color = destructive ? AppColors.danger : context.colors.textPrimary;
-    return InkWell(
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        child: Row(
-          children: [
-            Container(
-              width: 32,
-              height: 32,
-              decoration: BoxDecoration(
-                color: destructive ? const Color(0x33E5484D) : const Color(0x33C8860A),
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Icon(icon, size: 18, color: destructive ? AppColors.danger : AppColors.primary),
-            ),
-            const SizedBox(width: 16),
-            Expanded(child: Text(label, style: AppText.sans(14, color: color, weight: FontWeight.w500))),
-            if (value != null) Text(value!, style: AppText.caption(context)),
-            if (trailing != null)
-              trailing!
-            else if (onTap != null && !destructive)
-              Icon(Icons.chevron_right, size: 22, color: context.colors.textSecondary),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// Rebuilds its child every few seconds. Order status depends on the clock,
-/// so Orders and Track Package use this to update while you watch.
-class PeriodicRebuild extends StatefulWidget {
-  const PeriodicRebuild({super.key, required this.builder, this.seconds = 5});
-
-  final WidgetBuilder builder;
-  final int seconds;
-
-  @override
-  State<PeriodicRebuild> createState() => _PeriodicRebuildState();
-}
-
-class _PeriodicRebuildState extends State<PeriodicRebuild> {
-  Timer? _timer;
-
-  @override
-  void initState() {
-    super.initState();
-    _timer = Timer.periodic(Duration(seconds: widget.seconds), (_) => setState(() {}));
-  }
-
-  @override
-  void dispose() {
-    _timer?.cancel();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => widget.builder(context);
 }
 
 /// Small coloured text button, used for Edit / Delete / Set as default.
@@ -230,27 +106,6 @@ class TextAction extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 4),
         child: Text(label, style: AppText.sans(13, color: color ?? AppColors.primary, weight: FontWeight.w600)),
-      ),
-    );
-  }
-}
-
-/// The "Dark mode" row with a switch. Used in Settings and in Profile.
-class DarkModeTile extends StatelessWidget {
-  const DarkModeTile({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return ListenableBuilder(
-      listenable: themeController,
-      builder: (context, _) => SettingsTile(
-        icon: Icons.dark_mode_outlined,
-        label: 'Dark mode',
-        trailing: Switch(
-          value: themeController.isDark,
-          onChanged: themeController.setDark,
-          activeTrackColor: AppColors.primary,
-        ),
       ),
     );
   }

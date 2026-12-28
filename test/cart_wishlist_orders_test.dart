@@ -26,6 +26,19 @@ void main() {
   late OrdersController orders;
   late WalletController wallet;
 
+  Future<void> waitForSaves() async {
+    await cart.ready;
+    await wishlist.ready;
+    await orders.ready;
+    await wallet.ready;
+  }
+
+  // Checkout needs an address and a card, so every test user gets one.
+  Future<void> addAddressAndCard() async {
+    await wallet.saveAddress(name: 'Ahmed', line: '14 Al Haram Street, Giza', label: 'Home');
+    await wallet.addCard(holder: 'Ahmed', number: '4242 4242 4242 4242', expMonth: 9, expYear: 2030);
+  }
+
   setUp(() async {
     db = AppDatabase(path: inMemoryDatabasePath); // a fresh empty database per test
     auth = AuthController(AuthRepository(db));
@@ -39,19 +52,6 @@ void main() {
   });
 
   tearDown(() => db.close());
-
-  Future<void> waitForSaves() async {
-    await cart.ready;
-    await wishlist.ready;
-    await orders.ready;
-    await wallet.ready;
-  }
-
-  // Checkout needs an address and a card, so every test user gets one.
-  Future<void> addAddressAndCard() async {
-    await wallet.saveAddress(name: 'Ahmed', line: '14 Al Haram Street, Giza', label: 'Home');
-    await wallet.addCard(holder: 'Ahmed', number: '4242 4242 4242 4242', expMonth: 9, expYear: 2030);
-  }
 
   Future<Order> place() => orders.placeOrder(address: wallet.selectedAddress!, card: wallet.selectedCard!);
 
